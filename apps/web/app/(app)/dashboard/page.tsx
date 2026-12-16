@@ -15,16 +15,28 @@ type TabId = "summary" | "satellite" | "telemetry" | "zones";
 
 const locale = getLocale("es");
 const appContent = locale.ui.app;
+const dashboardContent = locale.ui.dashboard;
 
-const TABS: { id: TabId; label: string; icon: string }[] = [
-  { id: "summary", label: "Resumen", icon: "🌱" },
-  { id: "satellite", label: "Satélite", icon: "🛰️" },
-  { id: "telemetry", label: "Telemetría", icon: "📡" },
-  { id: "zones", label: "Zonas", icon: "🌾" },
-];
+// Emojis decorativos — no son contenido traducible
+const TAB_ICONS: Record<TabId, string> = {
+  summary: "🌱",
+  satellite: "🛰️",
+  telemetry: "📡",
+  zones: "🌾",
+};
+
+const TAB_RENDERERS: Record<TabId, () => React.ReactNode> = {
+  summary: () => <SummaryTab />,
+  satellite: () => <SatelliteTab />,
+  telemetry: () => <TelemetryTab />,
+  zones: () => <ZonesTab />,
+};
 
 export default function HomePage() {
   const [activeTab, setActiveTab] = useState<TabId>("summary");
+
+  // El orden viene del locale (dashboard.tabs)
+  const tabIds = Object.keys(dashboardContent.tabs) as TabId[];
 
   return (
     <div className="flex flex-col gap-4 border-b border-ink/20 pb-6">
@@ -39,45 +51,40 @@ export default function HomePage() {
               {appContent.name}
             </h1>
             <p className="font-mono text-xs uppercase tracking-widest text-chloro font-bold mt-1">
-              Panel de control
+              {dashboardContent.subtitle}
             </p>
           </div>
         </div>
         <p className="font-sans text-base text-ink/70 max-w-2xl">
-          Visión general de tu finca: salud del suelo, agua y carbono.
+          {dashboardContent.description}
         </p>
       </div>
 
       {/* Tabs */}
       <div className="flex flex-wrap gap-0 border-b border-ink/20">
-        {TABS.map((tab) => {
-          const isActive = activeTab === tab.id;
+        {tabIds.map((id) => {
+          const isActive = activeTab === id;
           return (
             <Button
-              key={tab.id}
+              key={id}
               variant="bare"
               size="none"
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => setActiveTab(id)}
               className={`!rounded-none hover:!scale-100 flex items-center gap-2 px-5 py-3 font-mono text-xs uppercase tracking-widest font-bold transition-colors border-t border-x border-transparent -mb-[1px] ${
                 isActive
                   ? "bg-card text-ink border-ink/20 border-b-card z-10"
                   : "text-ink/50 hover:text-ink hover:bg-paper/50"
               }`}
             >
-              <span>{tab.icon}</span>
-              {tab.label}
+              <span>{TAB_ICONS[id]}</span>
+              {dashboardContent.tabs[id]}
             </Button>
           );
         })}
       </div>
 
       {/* Contenido */}
-      <div className="pt-2">
-        {activeTab === "summary" && <SummaryTab />}
-        {activeTab === "satellite" && <SatelliteTab />}
-        {activeTab === "telemetry" && <TelemetryTab />}
-        {activeTab === "zones" && <ZonesTab />}
-      </div>
+      <div className="pt-2">{TAB_RENDERERS[activeTab]()}</div>
     </div>
   );
 }
