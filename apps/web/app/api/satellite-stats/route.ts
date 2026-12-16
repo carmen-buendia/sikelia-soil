@@ -1,12 +1,19 @@
 // apps/web/app/api/satellite-stats/route.ts
 import { NextRequest, NextResponse } from "next/server";
-import fincaBoundary from "@/data/finca-boundary.json";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 const CLIENT_ID = process.env.COPERNICUS_CLIENT_ID;
 const CLIENT_SECRET = process.env.COPERNICUS_CLIENT_SECRET;
+
+function getFincaBoundary() {
+  const raw = process.env.FARM_BOUNDARY_JSON;
+  if (!raw) {
+    throw new Error("FARM_BOUNDARY_JSON env var missing");
+  }
+  return JSON.parse(raw);
+}
 
 const TOKEN_URL =
   "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token";
@@ -182,7 +189,7 @@ async function fetchIndexSeries(
   const requestBody = {
     input: {
       bounds: {
-        geometry: (fincaBoundary as any).geometry,
+        geometry: getFincaBoundary().geometry,
         properties: { crs: "http://www.opengis.net/def/crs/OGC/1.3/CRS84" },
       },
       data: [

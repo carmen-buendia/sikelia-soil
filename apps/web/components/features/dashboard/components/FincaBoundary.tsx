@@ -1,9 +1,9 @@
+// apps/web/components/features/dashboard/components/FincaBoundary.tsx
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useMap } from "react-leaflet";
 import L from "leaflet";
-import fincaBoundary from "@/data/finca-boundary.json";
 
 interface FincaBoundaryProps {
   onBoundsReady?: (bounds: L.LatLngBounds) => void;
@@ -11,9 +11,25 @@ interface FincaBoundaryProps {
 
 export function FincaBoundary({ onBoundsReady }: FincaBoundaryProps) {
   const map = useMap();
+  const [boundary, setBoundary] = useState<any>(null);
 
   useEffect(() => {
-    const layer = L.geoJSON(fincaBoundary as any, {
+    let cancelled = false;
+    fetch("/api/farm/boundary")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (!cancelled && json) setBoundary(json);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!boundary) return;
+
+    const layer = L.geoJSON(boundary, {
       style: {
         color: "#FFFFFF",
         weight: 2,
@@ -23,17 +39,14 @@ export function FincaBoundary({ onBoundsReady }: FincaBoundaryProps) {
 
     const bounds = layer.getBounds();
     if (bounds.isValid()) {
-      map.fitBounds(bounds, {
-        padding: [24, 24],
-        maxZoom: 17,
-      });
+      map.fitBounds(bounds, { padding: [24, 24], maxZoom: 17 });
       onBoundsReady?.(bounds);
     }
 
     return () => {
       layer.remove();
     };
-  }, [map, onBoundsReady]);
+  }, [map, boundary, onBoundsReady]);
 
   return null;
 }
