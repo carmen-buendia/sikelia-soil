@@ -17,7 +17,24 @@ function readFromStorage(): CropSystem[] | null {
   try {
     const item = window.localStorage.getItem(STORAGE_KEY);
     if (!item) return null;
-    return JSON.parse(item) as CropSystem[];
+    const parsed = JSON.parse(item) as CropSystem[];
+
+    // Sanea métricas mock persistidas de versiones anteriores:
+    // SHI/AMF/glomalina/NDVI no pueden venir del sistema hasta que
+    // exista laboratorio/sensor/polígono propio. Los dejamos vacíos.
+    return parsed.map((s) => ({
+      ...s,
+      metrics: {
+        ...s.metrics,
+        shi: undefined,
+        amf: undefined,
+        glomalin: undefined,
+        ndvi: undefined,
+      },
+      // Limpia subCrops/series que se generaban con mocks en el formulario
+      subCrops: [],
+      series: [],
+    }));
   } catch (error) {
     console.warn(`Error reading localStorage key "${STORAGE_KEY}":`, error);
     return null;
