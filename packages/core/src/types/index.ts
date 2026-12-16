@@ -20,3 +20,4 @@ export * from "./alerts.types";
 export * from "./api.types";
 export * from "./report.types";
 export * from "./rule-engine.types";
+export * from "./zones.types";
