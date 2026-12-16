@@ -8,6 +8,7 @@ import { SystemTab } from "@/components/features/crops/tabs/SystemTab";
 import { ObservationsTab } from "@/components/features/crops/tabs/ObservationsTab";
 import { AnalyticsTab } from "@/components/features/crops/tabs/AnalyticsTab";
 import { SystemFormModal } from "@/components/features/crops/SystemFormModal";
+import { Sentinel2Block } from "@/components/features/crops/Sentinel2Block";
 import { Button, DataCard } from "@sicilia-soil/ui";
 import {
   ArrowLeft,
@@ -87,7 +88,10 @@ export default function CropsPage() {
             {cropsContent.description}
           </p>
         </div>
-
+        <Sentinel2Block
+          title="Finca · Sentinel-2 (última escena)"
+          variant="card"
+        />
         {systems.length === 0 ? (
           <DataCard className="p-12 text-center border-dashed border-ink/20">
             <p className="font-mono text-sm text-ink/50">
