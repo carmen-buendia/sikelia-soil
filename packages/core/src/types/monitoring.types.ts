@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ZoneData } from "./zones.types";
 
 // ============================================
 // TIPOS BASE PARA ZONAS
@@ -286,15 +287,29 @@ export interface ZoneConfig {
 // ============================================
 
 export interface DashboardKpi {
+  id?: string; // clave para buscar en locale.kpis
   value: string;
-  label: string;
+  label?: string; // opcional: si no viene, se resuelve por id
   icon: string;
-  subtext: string;
+  subtext?: string;
+  help?: string;
 }
 
 export interface CarbonSummary {
-  organicCarbonPercent: number;
-  bulkDensity: number;
+  organicCarbonPercent: number | null;
+  bulkDensity: number | null;
   depth: number;
-  co2Sequestration: number;
+  co2Sequestration: number | null;
+}
+
+export interface DashboardStats {
+  avgHumidity: number | null;
+  avgTemperature: number | null;
+  avgLight: number | null;
+  activeAlerts: number;
+}
+
+export interface DashboardData {
+  stats: DashboardStats;
+  zones: ZoneData[];
 }

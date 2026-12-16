@@ -7,19 +7,12 @@ import type {
 } from "../types/copernicus.types";
 
 // ============================================================================
-// Farm location — fallback genérico
-// ----------------------------------------------------------------------------
-// Las coordenadas reales de la finca NO viven en el repositorio.
-// Se añadirán cuando exista el sistema de autenticación (env vars servidas
-// por el backend). Ver TODO.md.
-//
-// Este fallback apunta a un punto genérico en Sikeliapara que los mapas
-// rendericen en desarrollo sin exponer la ubicación real.
+// Farm location — coordenadas reales de la finca
 // ============================================================================
 
-export const FARM_CENTER: [number, number] = [37.5, 14.0];
-export const FARM_DEFAULT_ZOOM = 19;
-export const FARM_MINI_ZOOM = 18;
+export const FARM_CENTER: [number, number] = [37.6353, 14.41153];
+export const FARM_DEFAULT_ZOOM = 16;
+export const FARM_MINI_ZOOM = 14;
 
 // ============================================================================
 // Default Copernicus Data (fallback when API is unavailable)
@@ -59,10 +52,10 @@ export const DEFAULT_COPERNICUS_DATA: CopernicusData = {
 };
 
 // ============================================================================
-// Farm boundary — cuadrado genérico (~1 ha alrededor del centro)
+// Farm boundary — placeholder centrado en las coordenadas reales
 // ----------------------------------------------------------------------------
-// Placeholder hasta que exista el sistema de auth. Reemplazar por las
-// coordenadas reales servidas desde el backend.
+// TODO: sustituir por el polígono real cuando se integre en el repo
+// (actualmente ~25 ha alrededor del centro; el real puede ser menor/mayor).
 // ============================================================================
 
 export const FARM_BOUNDARY: MapPlot[] = [
@@ -72,10 +65,10 @@ export const FARM_BOUNDARY: MapPlot[] = [
     color: "#8B9D6B",
     center: FARM_CENTER,
     coordinates: [
-      [FARM_CENTER[0] - 0.0005, FARM_CENTER[1] - 0.0005],
-      [FARM_CENTER[0] - 0.0005, FARM_CENTER[1] + 0.0005],
-      [FARM_CENTER[0] + 0.0005, FARM_CENTER[1] + 0.0005],
-      [FARM_CENTER[0] + 0.0005, FARM_CENTER[1] - 0.0005],
+      [FARM_CENTER[0] - 0.001, FARM_CENTER[1] - 0.001],
+      [FARM_CENTER[0] - 0.001, FARM_CENTER[1] + 0.001],
+      [FARM_CENTER[0] + 0.001, FARM_CENTER[1] + 0.001],
+      [FARM_CENTER[0] + 0.001, FARM_CENTER[1] - 0.001],
     ],
   },
 ];

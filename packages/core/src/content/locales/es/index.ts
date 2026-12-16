@@ -10,6 +10,7 @@ import { systemStatus } from "./system-status";
 import { ui } from "./ui";
 import { water } from "./water";
 import { zones } from "./zones";
+import { satellite } from "./satellite";
 
 export const es = {
   content,
@@ -23,4 +24,5 @@ export const es = {
   ui,
   water,
   zones,
+  satellite,
 } as const;

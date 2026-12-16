@@ -30,4 +30,9 @@ export const kpis = {
     subtext: "Red fúngica activa",
     help: "Redes de hongos micorrícicos activas. Conectan las raíces y ayudan a las plantas a absorber agua y nutrientes.",
   },
+  "kpi-ndvi": {
+    label: "NDVI",
+    subtext: "vigor satelital",
+    help: "Índice de vegetación medio de la finca en la última escena Sentinel-2 sin nubes. Verde alto = cultivo sano; marrón = suelo desnudo o estrés.",
+  },
 } as const;
