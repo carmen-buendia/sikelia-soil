@@ -1,6 +1,8 @@
-import { eq } from "drizzle-orm";
+// packages/db/src/queries.ts
+import { eq, and, isNull } from "drizzle-orm";
 import { createDb } from "./client";
-import { users, userCredentials } from "./schema/auth";
+import { users, userCredentials, memberships } from "./schema/auth";
+import { farms } from "./schema/farms";
 import { randomUUID } from "crypto";
 
 export async function getUserWithCredentialsByEmail(email: string) {
@@ -76,5 +78,93 @@ export async function getUserById(userId: string) {
     .where(eq(users.id, userId))
     .limit(1);
 
-  return result[0]; // Devuelve el usuario o undefined
+  return result[0];
+}
+
+// ---------------------------------------------------------------------------
+// Farms & Spatial Boundaries (Multi-usuario aislado)
+// ---------------------------------------------------------------------------
+
+export async function getFarmByUserId(userId: string) {
+  const db = await createDb();
+
+  // 1. Buscar finca donde el usuario es propietario directo
+  const owned = await db
+    .select()
+    .from(farms)
+    .where(and(eq(farms.ownerId, userId), isNull(farms.deletedAt)))
+    .limit(1);
+
+  if (owned[0]) return owned[0];
+
+  // 2. Si no es dueño, buscar si tiene membresía activa en alguna finca compartida
+  const memberFarm = await db
+    .select({
+      id: farms.id,
+      ownerId: farms.ownerId,
+      name: farms.name,
+      boundaryGeoJson: farms.boundaryGeoJson,
+      createdAt: farms.createdAt,
+      updatedAt: farms.updatedAt,
+      deletedAt: farms.deletedAt,
+    })
+    .from(farms)
+    .innerJoin(memberships, eq(farms.id, memberships.farmId))
+    .where(
+      and(
+        eq(memberships.userId, userId),
+        eq(memberships.status, "active"),
+        isNull(farms.deletedAt),
+      ),
+    )
+    .limit(1);
+
+  return memberFarm[0] ?? null;
+}
+
+export async function upsertFarmBoundary(
+  userId: string,
+  boundaryGeoJson: unknown,
+  farmName = "Mi Finca",
+) {
+  const db = await createDb();
+  const now = new Date().toISOString();
+
+  const existing = await getFarmByUserId(userId);
+
+  if (existing) {
+    await db
+      .update(farms)
+      .set({
+        boundaryGeoJson,
+        updatedAt: now,
+      })
+      .where(eq(farms.id, existing.id));
+
+    return existing.id;
+  }
+
+  const farmId = randomUUID();
+
+  await db.insert(farms).values({
+    id: farmId,
+    ownerId: userId,
+    name: farmName,
+    boundaryGeoJson,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  await db.insert(memberships).values({
+    id: randomUUID(),
+    userId,
+    farmId,
+    role: "owner",
+    status: "active",
+    acceptedAt: now,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  return farmId;
 }

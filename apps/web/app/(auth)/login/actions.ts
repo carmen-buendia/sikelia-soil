@@ -1,3 +1,4 @@
+// apps/web/app/(auth)/login/actions.ts
 "use server";
 
 import { cookies } from "next/headers";
@@ -17,10 +18,8 @@ export async function login(formData: FormData) {
     redirect("/login?error=missing_fields");
   }
 
-  // 1. Search user.
   const user = await getUserWithCredentialsByEmail(email);
 
-  // 2. Verify credentials.
   if (!user || user.status !== "active") {
     redirect("/login?error=invalid_credentials");
   }
@@ -30,10 +29,8 @@ export async function login(formData: FormData) {
     redirect("/login?error=invalid_credentials");
   }
 
-  // 3. Update lastLoginAt.
   await updateLastLogin(user.id);
 
-  // 5. Create session JWT and cookie.
   const token = await createSession(user.id);
 
   (await cookies()).set(COOKIE_NAME, token, {
@@ -41,16 +38,13 @@ export async function login(formData: FormData) {
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: 60 * 60 * 24 * 7, // 7 days
+    maxAge: 60 * 60 * 24 * 7,
   });
 
   redirect("/dashboard");
 }
 
 export async function logout() {
-  // 1. Delete session cookie.
   (await cookies()).delete(COOKIE_NAME);
-
-  // 2. Redirect to login.
-  redirect("/login");
+  return { ok: true };
 }

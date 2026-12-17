@@ -21,6 +21,8 @@ import { BrandLogo, Button } from "@sikelia-soil/ui";
 import { NotificationBell } from "@/components/features/notifications";
 import { ServerStatus } from "@/components/features/dashboard/components/ServerStatus";
 import { useServerStatus } from "@/hooks/useServerStatus";
+import { invalidateBoundaryCache } from "@/hooks/useSatelliteData";
+import { invalidateStatsCache } from "@/hooks/useSatelliteStats";
 import { getLocale } from "@sikelia-soil/core";
 import { logout } from "@/app/(auth)/login/actions";
 
@@ -45,7 +47,7 @@ export function Navbar({
 }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
-  const serverStatus = useServerStatus();
+  const { satellite, sensors } = useServerStatus();
 
   const isActive = (path: string) => pathname === path;
 
@@ -53,6 +55,13 @@ export function Navbar({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsMenuOpen(false);
   }, [pathname]);
+
+  const handleLogout = async () => {
+    invalidateBoundaryCache();
+    invalidateStatsCache();
+    await logout();
+    window.location.assign("/login");
+  };
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-paper border-b-2 border-ink">
@@ -91,7 +100,7 @@ export function Navbar({
           </div>
 
           <div className="flex items-center gap-3 sm:gap-4">
-            <ServerStatus status={serverStatus} />
+            <ServerStatus sensors={sensors} satellite={satellite} />
             <NotificationBell />
 
             <Link
@@ -116,17 +125,16 @@ export function Navbar({
                   {userEmail}
                 </p>
               </div>
-              <form action={logout}>
-                <Button
-                  type="submit"
-                  variant="bare"
-                  size="none"
-                  className="!rounded-none hover:scale-100 p-2 text-ink/50 hover:text-solar transition-colors"
-                  title={navContent.logout}
-                >
-                  <LogOut className="w-5 h-5" />
-                </Button>
-              </form>
+              <Button
+                type="button"
+                onClick={handleLogout}
+                variant="bare"
+                size="none"
+                className="!rounded-none hover:scale-100 p-2 text-ink/50 hover:text-solar transition-colors"
+                title={navContent.logout}
+              >
+                <LogOut className="w-5 h-5" />
+              </Button>
             </div>
 
             <Button
@@ -160,16 +168,16 @@ export function Navbar({
                   </p>
                 </div>
               </div>
-              <form action={logout}>
-                <Button
-                  type="submit"
-                  variant="bare"
-                  size="none"
-                  className="!rounded-none hover:scale-100 p-2 text-solar"
-                >
-                  <LogOut className="w-5 h-5" />
-                </Button>
-              </form>
+              <Button
+                type="button"
+                onClick={handleLogout}
+                variant="bare"
+                size="none"
+                className="!rounded-none hover:scale-100 p-2 text-solar"
+                title={navContent.logout}
+              >
+                <LogOut className="w-5 h-5" />
+              </Button>
             </div>
 
             <div className="space-y-1">

@@ -28,6 +28,7 @@ export function ndviToStatus(mean: number | null | undefined): NdviStatus {
   if (mean >= 0.35) return "attention";
   return "alert";
 }
+
 export function ndmiToStatus(mean: number | null | undefined): NdviStatus {
   if (mean == null) return "attention";
   if (mean >= 0.12) return "healthy";
@@ -58,56 +59,74 @@ function sortSeries(series: SatelliteStatPoint[]): SatelliteStatPoint[] {
   );
 }
 
-// Dedup a nivel de módulo: todos los componentes que pidan el mismo
-// (from, to, indices) comparten una sola tanda de fetches.
+const clientCache = new Map<string, Record<string, SatelliteStatPoint[]>>();
 const inflight = new Map<
   string,
   Promise<Record<string, SatelliteStatPoint[]>>
 >();
 
+export function invalidateStatsCache() {
+  clientCache.clear();
+  inflight.clear();
+}
+
 function fetchMulti(
   from: string,
   to: string,
   indices: string[],
+  forceRefresh = false,
 ): Promise<Record<string, SatelliteStatPoint[]>> {
   const key = `${from}|${to}|${indices.join(",")}`;
+
+  if (!forceRefresh && clientCache.has(key)) {
+    return Promise.resolve(clientCache.get(key)!);
+  }
+
   const existing = inflight.get(key);
-  if (existing) return existing;
+  if (existing && !forceRefresh) return existing;
 
   const promise = (async () => {
     const settled = await Promise.allSettled(
-      indices.map(async (index) => {
-        const res = await fetch("/api/satellite-stats", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ from, to, index }),
-        });
-        if (!res.ok) {
-          const body = await res.text();
-          throw new Error(
-            `${index}: HTTP ${res.status} — ${body.slice(0, 500)}`,
-          );
-        }
-        const json = await res.json();
-        return [index, sortSeries(json.series ?? [])] as const;
-      }),
+      indices.map(
+        async (index): Promise<readonly [string, SatelliteStatPoint[]]> => {
+          try {
+            const res = await fetch("/api/satellite-stats", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ from, to, index, refresh: forceRefresh }),
+            });
+            if (!res.ok) {
+              console.warn(`[useMultiIndexStats] ${index}: HTTP ${res.status}`);
+              return [index, []];
+            }
+            const json = await res.json();
+            return [index, sortSeries(json.series ?? [])];
+          } catch (err) {
+            console.warn(`[useMultiIndexStats] ${index} offline/error:`, err);
+            return [index, []];
+          }
+        },
+      ),
     );
 
     const data: Record<string, SatelliteStatPoint[]> = {};
+    let hasAnyData = false;
     for (const r of settled) {
       if (r.status === "fulfilled") {
         data[r.value[0]] = r.value[1];
-      } else {
-        console.warn("[useMultiIndexStats] failed:", r.reason);
+        if (r.value[1].length > 0) hasAnyData = true;
       }
+    }
+
+    if (hasAnyData) {
+      clientCache.set(key, data);
     }
     return data;
   })();
 
   inflight.set(key, promise);
   promise.finally(() => {
-    // Permite refetch después de 2 s
-    setTimeout(() => inflight.delete(key), 2000);
+    inflight.delete(key);
   });
 
   return promise;
@@ -119,53 +138,51 @@ export function useSatelliteStats(
   index: string = "NDVI",
   autoFetch: boolean = true,
 ): SatelliteStatsState & { refetch: () => void } {
-  const [state, setState] = useState<SatelliteStatsState>({
-    series: [],
-    latest: null,
-    previous: null,
-    loading: autoFetch,
-    error: null,
+  const [state, setState] = useState<SatelliteStatsState>(() => {
+    const cached = clientCache.get(`${from}|${to}|${index}`)?.[index];
+    return {
+      series: cached ?? [],
+      latest: cached?.at(-1) ?? null,
+      previous: cached?.at(-2) ?? null,
+      loading: autoFetch && !cached,
+      error: null,
+    };
   });
 
-  const load = useCallback(async () => {
-    await Promise.resolve();
-    setState((s) => ({ ...s, loading: true, error: null }));
-    try {
-      const res = await fetch("/api/satellite-stats", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ from, to, index }),
-      });
-      if (!res.ok) {
-        const body = await res.text();
-        throw new Error(`HTTP ${res.status} — ${body.slice(0, 200)}`);
+  const load = useCallback(
+    async (forceRefresh = false) => {
+      setState((s) => ({ ...s, loading: true, error: null }));
+      try {
+        const data = await fetchMulti(from, to, [index], forceRefresh);
+        const series = data[index] ?? [];
+        setState({
+          series,
+          latest: series.at(-1) ?? null,
+          previous: series.at(-2) ?? null,
+          loading: false,
+          error: null,
+        });
+      } catch (e) {
+        setState({
+          series: [],
+          latest: null,
+          previous: null,
+          loading: false,
+          error: e instanceof Error ? e.message : String(e),
+        });
       }
-      const json = await res.json();
-      const series = sortSeries(json.series ?? []);
-      setState({
-        series,
-        latest: series.at(-1) ?? null,
-        previous: series.at(-2) ?? null,
-        loading: false,
-        error: null,
-      });
-    } catch (e) {
-      setState({
-        series: [],
-        latest: null,
-        previous: null,
-        loading: false,
-        error: e instanceof Error ? e.message : String(e),
-      });
-    }
-  }, [from, to, index]);
+    },
+    [from, to, index],
+  );
 
   useEffect(() => {
+    if (!autoFetch) return;
+    if (clientCache.has(`${from}|${to}|${index}`)) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (autoFetch) void load();
-  }, [autoFetch, load]);
+    void load(false);
+  }, [autoFetch, from, to, index, load]);
 
-  return { ...state, refetch: load };
+  return { ...state, refetch: () => void load(true) };
 }
 
 export function useMultiIndexStats(
@@ -178,46 +195,55 @@ export function useMultiIndexStats(
   error: string | null;
   refetch: () => void;
 } {
-  const [tick, setTick] = useState(0);
+  const [refreshTick, setRefreshTick] = useState(0);
   const indicesKey = indices.join(",");
 
   const [state, setState] = useState<{
     data: Record<string, SatelliteStatPoint[]>;
     loading: boolean;
     error: string | null;
-  }>({ data: {}, loading: true, error: null });
+  }>(() => {
+    const key = `${from}|${to}|${indicesKey}`;
+    const cached = clientCache.get(key);
+    return {
+      data: cached ?? {},
+      loading: !cached,
+      error: null,
+    };
+  });
 
   useEffect(() => {
     let cancelled = false;
+    const key = `${from}|${to}|${indicesKey}`;
+    const isManualRefresh = refreshTick > 0;
 
-    (async () => {
-      await Promise.resolve();
-      if (!cancelled) setState((s) => ({ ...s, loading: true, error: null }));
+    if (!isManualRefresh && clientCache.has(key)) {
+      return;
+    }
 
-      try {
-        const data = await fetchMulti(from, to, indices);
+    fetchMulti(from, to, indices, isManualRefresh)
+      .then((data) => {
         if (!cancelled) {
           setState({ data, loading: false, error: null });
         }
-      } catch (e) {
+      })
+      .catch((e) => {
         if (!cancelled) {
           setState({ data: {}, loading: false, error: String(e) });
         }
-      }
-    })();
+      });
 
     return () => {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [from, to, indicesKey, tick]);
+  }, [from, to, indicesKey, refreshTick]);
 
   return {
     ...state,
     refetch: () => {
-      const key = `${from}|${to}|${indicesKey}`;
-      inflight.delete(key);
-      setTick((t) => t + 1);
+      setState((s) => ({ ...s, loading: true, error: null }));
+      setRefreshTick((t) => t + 1);
     },
   };
 }

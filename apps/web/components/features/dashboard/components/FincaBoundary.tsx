@@ -1,52 +1,51 @@
 // apps/web/components/features/dashboard/components/FincaBoundary.tsx
 "use client";
 
-import { useEffect, useState } from "react";
-import { useMap } from "react-leaflet";
-import L from "leaflet";
+import { useEffect } from "react";
+import { Source, Layer, useMap } from "react-map-gl/maplibre";
+import type { LngLatBoundsTuple } from "@/hooks/useSatelliteData";
 
 interface FincaBoundaryProps {
-  onBoundsReady?: (bounds: L.LatLngBounds) => void;
+  boundary: any;
+  bounds?: LngLatBoundsTuple;
 }
 
-export function FincaBoundary({ onBoundsReady }: FincaBoundaryProps) {
-  const map = useMap();
-  const [boundary, setBoundary] = useState<any>(null);
+export function FincaBoundary({ boundary, bounds }: FincaBoundaryProps) {
+  const { current: map } = useMap();
 
   useEffect(() => {
-    let cancelled = false;
-    fetch("/api/farm/boundary")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((json) => {
-        if (!cancelled && json) setBoundary(json);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+    if (!bounds || !map) return;
+    map.fitBounds(bounds, {
+      padding: 40,
+      maxZoom: 17,
+      pitch: 0,
+      duration: 800,
+    });
+  }, [map, bounds]);
 
-  useEffect(() => {
-    if (!boundary) return;
+  if (!boundary) return null;
 
-    const layer = L.geoJSON(boundary, {
-      style: {
-        color: "#FFFFFF",
-        weight: 2,
-        fillOpacity: 0.08,
-      },
-    }).addTo(map);
-
-    const bounds = layer.getBounds();
-    if (bounds.isValid()) {
-      map.fitBounds(bounds, { padding: [24, 24], maxZoom: 17 });
-      onBoundsReady?.(bounds);
-    }
-
-    return () => {
-      layer.remove();
-    };
-  }, [map, boundary, onBoundsReady]);
-
-  return null;
+  return (
+    <Source id="finca-boundary" type="geojson" data={boundary}>
+      <Layer
+        id="finca-boundary-fill"
+        type="fill"
+        paint={{ "fill-color": "#FFFFFF", "fill-opacity": 0.06 }}
+      />
+      <Layer
+        id="finca-boundary-halo"
+        type="line"
+        paint={{
+          "line-color": "#000000",
+          "line-width": 4,
+          "line-opacity": 0.45,
+        }}
+      />
+      <Layer
+        id="finca-boundary-line"
+        type="line"
+        paint={{ "line-color": "#FFFFFF", "line-width": 2 }}
+      />
+    </Source>
+  );
 }

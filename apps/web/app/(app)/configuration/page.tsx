@@ -15,9 +15,11 @@ import {
   Monitor,
   Save,
   Check,
+  MapPin,
 } from "lucide-react";
 import { Button, DataCard } from "@sikelia-soil/ui";
 import { getLocale } from "@sikelia-soil/core";
+import { FarmBoundarySettings } from "@/components/features/configuration/FarmBoundarySettings";
 
 const locale = getLocale("es");
 const configContent = locale.ui.configuration;
@@ -53,7 +55,7 @@ function Toggle({
 
 export default function ConfigurationPage() {
   const [activeTab, setActiveTab] = useState<
-    "general" | "alerts" | "sensors" | "account"
+    "general" | "farm" | "alerts" | "sensors" | "account"
   >("general");
 
   // Estados
@@ -95,6 +97,7 @@ export default function ConfigurationPage() {
 
   const tabs = [
     { id: "general", label: configContent.tabs.general, icon: Settings },
+    { id: "farm", label: "Parcela", icon: MapPin },
     { id: "alerts", label: configContent.tabs.alerts, icon: Bell },
     { id: "sensors", label: configContent.tabs.sensors, icon: Wifi },
     { id: "account", label: configContent.tabs.account, icon: User },
@@ -252,6 +255,7 @@ export default function ConfigurationPage() {
             </Button>
           </div>
         )}
+        {activeTab === "farm" && <FarmBoundarySettings />}
 
         {/* Tab: Alertas */}
         {activeTab === "alerts" && (
