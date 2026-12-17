@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { hashPassword } from "@/lib/auth/hash";
-import { createUser } from "@sicilia-soil/db";
+import { createUser } from "@sikelia-soil/db";
 
 export async function register(formData: FormData) {
   const email = formData.get("email") as string;

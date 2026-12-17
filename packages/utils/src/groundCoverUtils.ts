@@ -1,8 +1,8 @@
-import type {} from "@sicilia-soil/core";
+import type {} from "@sikelia-soil/core";
 import {
   GroundCoverMonitoring,
   GroundCoverHealth,
-} from "@sicilia-soil/core/types/groundCover.types";
+} from "@sikelia-soil/core/types/groundCover.types";
 
 // ============================================================================
 // Average Helper

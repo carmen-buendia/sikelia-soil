@@ -9,15 +9,15 @@ import {
   useMemo,
   type ReactNode,
 } from "react";
-import type { Notification, RecommendationItem } from "@sicilia-soil/core";
+import type { Notification, RecommendationItem } from "@sikelia-soil/core";
 import {
   notificationsFromRecommendations,
   countUnread,
   markAsRead as markAsReadUtil,
   markAllAsRead as markAllAsReadUtil,
-} from "@sicilia-soil/utils";
+} from "@sikelia-soil/utils";
 
-const STORAGE_KEY = "sicilia-soil-notifications";
+const STORAGE_KEY = "sikelia-soil-notifications";
 
 interface NotificationsContextValue {
   notifications: Notification[];

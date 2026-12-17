@@ -2,13 +2,14 @@
 "use client";
 
 import { useState } from "react";
-import { getLocale } from "@sicilia-soil/core";
+import { getLocale } from "@sikelia-soil/core";
 import { useCropSystemsContext } from "@/components/features/crops/CropSystemsProvider";
 import { SystemTab } from "@/components/features/crops/tabs/SystemTab";
 import { ObservationsTab } from "@/components/features/crops/tabs/ObservationsTab";
 import { AnalyticsTab } from "@/components/features/crops/tabs/AnalyticsTab";
 import { SystemFormModal } from "@/components/features/crops/SystemFormModal";
-import { Button, DataCard } from "@sicilia-soil/ui";
+import { Sentinel2Block } from "@/components/features/crops/Sentinel2Block";
+import { Button, DataCard } from "@sikelia-soil/ui";
 import {
   ArrowLeft,
   Plus,
@@ -18,7 +19,7 @@ import {
   ChevronRight,
   Pencil,
 } from "lucide-react";
-import type { CropSystem } from "@sicilia-soil/core";
+import type { CropSystem } from "@sikelia-soil/core";
 
 const locale = getLocale("es");
 const cropsContent = locale.content.cropsPage;
@@ -87,7 +88,10 @@ export default function CropsPage() {
             {cropsContent.description}
           </p>
         </div>
-
+        <Sentinel2Block
+          title="Finca · Sentinel-2 (última escena)"
+          variant="card"
+        />
         {systems.length === 0 ? (
           <DataCard className="p-12 text-center border-dashed border-ink/20">
             <p className="font-mono text-sm text-ink/50">

@@ -5,12 +5,12 @@ import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useCropSystemsContext } from "./CropSystemsProvider";
 import { X, MapPin, Navigation, Cpu } from "lucide-react";
-import { Button } from "@sicilia-soil/ui";
+import { Button } from "@sikelia-soil/ui";
 import type {
   SystemTemplate,
   CropSensor,
   CropSystem,
-} from "@sicilia-soil/core";
+} from "@sikelia-soil/core";
 
 interface SystemFormModalProps {
   systemToEdit?: CropSystem;
@@ -81,74 +81,6 @@ export function SystemFormModal({
     }
   };
 
-  // Función de mock data (solo se usa al crear, no al editar)
-  const getMockDataForTemplate = (tpl: SystemTemplate) => {
-    const months = ["Ene", "Feb", "Mar", "Abr", "May", "Jun"];
-    if (tpl === "cover-fallow") {
-      return {
-        subCrops: [
-          {
-            id: "1",
-            name: "Trébol",
-            icon: "🍀",
-            area: "30%",
-            residue: 2.8,
-            extraction: 22,
-            water: 82,
-            stage: "High density",
-            season: "Otoño",
-          },
-          {
-            id: "2",
-            name: "Veza",
-            icon: "🌿",
-            area: "25%",
-            residue: 2.5,
-            extraction: 20,
-            water: 76,
-            stage: "Emergence",
-            season: "Invierno",
-          },
-        ],
-        series: [
-          {
-            key: "rotation",
-            name: "Progreso",
-            categories: months,
-            data: [100, 80, 60, 40, 20, 0],
-          },
-        ],
-      };
-    }
-    return {
-      subCrops: [
-        {
-          id: "1",
-          name: "Cultivo Principal",
-          icon: "🌱",
-          area: "100%",
-          residue: 1.5,
-          extraction: 10,
-          water: 50,
-        },
-      ],
-      series: [
-        {
-          key: "moisture",
-          name: "Humedad (%)",
-          categories: months,
-          data: [45, 50, 40, 35, 30, 25],
-        },
-        {
-          key: "ndvi",
-          name: "NDVI",
-          categories: months,
-          data: [0.2, 0.3, 0.5, 0.7, 0.6, 0.4],
-        },
-      ],
-    };
-  };
-
   const handleSave = () => {
     if (!name.trim()) return alert("El nombre es obligatorio");
 
@@ -163,36 +95,24 @@ export function SystemFormModal({
       sensors,
     };
 
+    const icon =
+      template === "woody" ? "🌳" : template === "cover-fallow" ? "🌿" : "🌱";
+
     if (isEditing && systemToEdit) {
       updateSystem(systemToEdit.id, {
         ...baseData,
-        icon:
-          template === "woody"
-            ? "🌳"
-            : template === "cover-fallow"
-              ? "🌿"
-              : "🌱",
+        icon,
         updatedAt: new Date().toISOString(),
       });
     } else {
-      // 👇 MODO CREACIÓN: Generamos datos mock
-      const mockData = getMockDataForTemplate(template);
       const newSystem = {
         id: crypto.randomUUID(),
         ...baseData,
-        icon:
-          template === "woody"
-            ? "🌳"
-            : template === "cover-fallow"
-              ? "🌿"
-              : "🌱",
-        metrics: {
-          shi: Math.floor(Math.random() * 40) + 40,
-          amf: Math.floor(Math.random() * 30) + 20,
-          glomalin: 0.5,
-        },
-        subCrops: mockData.subCrops,
-        series: mockData.series,
+        icon,
+        // Sin métricas inventadas: se llenan cuando haya satélite/sensor/lab.
+        metrics: {},
+        subCrops: [],
+        series: [],
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
@@ -281,7 +201,7 @@ export function SystemFormModal({
 
           <div className="p-3 bg-card border border-ink/10 space-y-3">
             <label className="block font-mono text-[10px] uppercase tracking-wider text-ink/60">
-              Ubicación (Copernicus)
+              Ubicación
             </label>
             <div className="flex flex-col sm:flex-row gap-2">
               <input
@@ -306,7 +226,8 @@ export function SystemFormModal({
               </p>
             ) : (
               <p className="font-mono text-[10px] text-ink/40">
-                Sin coordenadas. Copernicus no podrá leer los datos.
+                Sin coordenadas. El sistema no podrá tener su propio contorno
+                hasta que se dibuje un polígono.
               </p>
             )}
           </div>

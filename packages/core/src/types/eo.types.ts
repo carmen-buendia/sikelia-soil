@@ -288,7 +288,7 @@ export interface GNSSPosition {
  */
 export interface EODataCube {
   id: string;
-  name: string; // e.g. "sicilia-soil-s2-l2a"
+  name: string; // e.g. "sikelia-soil-s2-l2a"
   description?: string;
   provider: EOProvider;
   /** Products included, e.g. ["sentinel-2-l2a", "sentinel-1-rtc"] */

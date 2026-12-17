@@ -2,9 +2,9 @@
 "use client";
 
 import { useState } from "react";
-import { getLocale } from "@sicilia-soil/core";
-import type { CropSystem } from "@sicilia-soil/core";
-import { DataCard, Button } from "@sicilia-soil/ui";
+import { getLocale } from "@sikelia-soil/core";
+import type { CropSystem } from "@sikelia-soil/core";
+import { DataCard, Button } from "@sikelia-soil/ui";
 import { Info, PenLine, Leaf, Bug, CloudRain, FileText } from "lucide-react";
 import { useCropSystemsContext } from "@/components/features/crops/CropSystemsProvider";
 

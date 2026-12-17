@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getLocale } from "@sicilia-soil/core";
+import { getLocale } from "@sikelia-soil/core";
 import {
   ArrowLeft,
   ArrowRight,
@@ -9,7 +9,7 @@ import {
   Code,
   WifiOff,
 } from "lucide-react";
-import { BrandLogo, Button, DataCard, SikeliaLogo } from "@sicilia-soil/ui";
+import { BrandLogo, Button, DataCard, SikeliaLogo } from "@sikelia-soil/ui";
 
 const locale = getLocale("es");
 const manifesto = locale.content.manifesto;

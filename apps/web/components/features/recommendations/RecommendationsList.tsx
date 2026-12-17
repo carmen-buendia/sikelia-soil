@@ -5,10 +5,10 @@ import { useMemo, useState } from "react";
 import type {
   RecommendationItem,
   RecommendationPriority,
-} from "@sicilia-soil/core";
-import { getLocale } from "@sicilia-soil/core";
+} from "@sikelia-soil/core";
+import { getLocale } from "@sikelia-soil/core";
 import { RecommendationCard } from "./RecommendationCard";
-import { Button, DataCard } from "@sicilia-soil/ui";
+import { Button, DataCard } from "@sikelia-soil/ui";
 
 const locale = getLocale("es");
 const recommendationsContent = locale.ui.recommendations;

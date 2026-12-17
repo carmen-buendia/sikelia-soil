@@ -6,11 +6,11 @@ import {
   getAverageTemperature,
   getHighTempZones,
   getOptimalTempZones,
-} from "@sicilia-soil/core";
+} from "@sikelia-soil/core";
 
 /**
  * Hook de temperatura por zona.
- * Ahora: lee del mock centralizado en @sicilia-soil/core.
+ * Ahora: lee del mock centralizado en @sikelia-soil/core.
  * Después: leerá de IoT cuando esté conectado.
  */
 export function useTemperatureData() {

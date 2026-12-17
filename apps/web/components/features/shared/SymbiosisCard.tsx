@@ -2,9 +2,9 @@
 "use client";
 
 import { ArrowLeftRight, Info } from "lucide-react";
-import type { SymbiosisResult } from "@sicilia-soil/core";
-import { getLocale } from "@sicilia-soil/core";
-import { DataCard } from "@sicilia-soil/ui";
+import type { SymbiosisResult } from "@sikelia-soil/core";
+import { getLocale } from "@sikelia-soil/core";
+import { DataCard } from "@sikelia-soil/ui";
 
 import { SoilChart, SOIL_COLORS } from "@/components/features/shared/SoilChart";
 

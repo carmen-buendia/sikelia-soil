@@ -1,9 +1,9 @@
 // apps/web/components/features/soil-health/tabs/NetworksTab.tsx
 "use client";
 
-import { getLocale } from "@sicilia-soil/core";
-import type { CropSystem } from "@sicilia-soil/core";
-import { DataCard } from "@sicilia-soil/ui";
+import { getLocale } from "@sikelia-soil/core";
+import type { CropSystem } from "@sikelia-soil/core";
+import { DataCard } from "@sikelia-soil/ui";
 import { Network } from "lucide-react";
 
 const locale = getLocale("es");

@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from "react";
-import { getLocale } from "@sicilia-soil/core";
+import { getLocale } from "@sikelia-soil/core";
 import { useCropSystemsContext } from "@/components/features/crops/CropSystemsProvider";
 import {
   SoilHealthSummary,
@@ -10,7 +10,7 @@ import {
   NetworksTab,
   BioindicatorsTab,
 } from "@/components/features/soil-health/tabs";
-import { Button } from "@sicilia-soil/ui";
+import { Button } from "@sikelia-soil/ui";
 
 type TabId = "summary" | "remediation" | "networks" | "bioindicators";
 

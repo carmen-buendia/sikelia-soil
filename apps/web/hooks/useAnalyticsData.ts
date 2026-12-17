@@ -2,8 +2,8 @@
 "use client";
 
 import { useMemo } from "react";
-import { getLocale } from "@sicilia-soil/core";
-import type { SystemTemplate } from "@sicilia-soil/core";
+import { getLocale } from "@sikelia-soil/core";
+import type { SystemTemplate } from "@sikelia-soil/core";
 import { useCropSystemsContext } from "@/components/features/crops/CropSystemsProvider";
 
 export interface AnalyticsRow {

@@ -2,11 +2,11 @@
 "use client";
 
 import { Bell, CheckCheck, Trash2 } from "lucide-react";
-import type { Notification } from "@sicilia-soil/core";
-import { getLocale } from "@sicilia-soil/core";
+import type { Notification } from "@sikelia-soil/core";
+import { getLocale } from "@sikelia-soil/core";
 import { NotificationItem } from "./NotificationItem";
 import Link from "next/link";
-import { Button } from "@sicilia-soil/ui";
+import { Button } from "@sikelia-soil/ui";
 
 const locale = getLocale("es");
 const notificationsContent = locale.ui.notifications;

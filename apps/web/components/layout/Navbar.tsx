@@ -17,11 +17,11 @@ import {
   LogOut,
   Trees,
 } from "lucide-react";
-import { BrandLogo, Button } from "@sicilia-soil/ui";
+import { BrandLogo, Button } from "@sikelia-soil/ui";
 import { NotificationBell } from "@/components/features/notifications";
 import { ServerStatus } from "@/components/features/dashboard/components/ServerStatus";
 import { useServerStatus } from "@/hooks/useServerStatus";
-import { getLocale } from "@sicilia-soil/core";
+import { getLocale } from "@sikelia-soil/core";
 import { logout } from "@/app/(auth)/login/actions";
 
 const locale = getLocale("es");

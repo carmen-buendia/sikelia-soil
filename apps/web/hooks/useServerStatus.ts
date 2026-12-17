@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 export type ServerStatusValue = "checking" | "online" | "offline";
 
-const SENSORS_ENDPOINT = "https://sicilia-soil-backend.onrender.com/api/zones";
+const SENSORS_ENDPOINT = "https://sikelia-soil-backend.onrender.com/api/zones";
 const TIMEOUT_MS = 8000;
 
 /**

@@ -119,6 +119,14 @@ export const ui = {
   dashboard: {
     alertsEmpty: "✓ Sin alertas urgentes",
     alertsTitle: "Alertas",
+    subtitle: "Panel de control",
+    description: "Visión general de tu finca: salud del suelo, agua y carbono.",
+    tabs: {
+      summary: "Resumen",
+      satellite: "Satélite",
+      telemetry: "Telemetría",
+      zones: "Zonas",
+    },
     carbon: {
       bulkDensity: "Densidad aparente",
       co2: "CO₂ secuestrado",

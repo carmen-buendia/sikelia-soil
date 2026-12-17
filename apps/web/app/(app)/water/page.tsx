@@ -16,8 +16,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useWaterData } from "@/hooks/useWaterData";
-import { getLocale, getZoneColor, getZoneStatus } from "@sicilia-soil/core";
-import { Button } from "@sicilia-soil/ui";
+import { getLocale, getZoneColor, getZoneStatus } from "@sikelia-soil/core";
+import { Button } from "@sikelia-soil/ui";
 
 const locale = getLocale("es");
 const waterContent = locale.water;

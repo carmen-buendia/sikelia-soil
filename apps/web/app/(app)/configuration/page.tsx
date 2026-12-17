@@ -16,8 +16,8 @@ import {
   Save,
   Check,
 } from "lucide-react";
-import { Button, DataCard } from "@sicilia-soil/ui";
-import { getLocale } from "@sicilia-soil/core";
+import { Button, DataCard } from "@sikelia-soil/ui";
+import { getLocale } from "@sikelia-soil/core";
 
 const locale = getLocale("es");
 const configContent = locale.ui.configuration;
