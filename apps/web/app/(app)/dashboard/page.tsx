@@ -2,8 +2,8 @@
 "use client";
 
 import { useState } from "react";
-import { getLocale } from "@sicilia-soil/core";
-import { Button } from "@sicilia-soil/ui";
+import { getLocale } from "@sikelia-soil/core";
+import { Button } from "@sikelia-soil/ui";
 import {
   SummaryTab,
   SatelliteTab,

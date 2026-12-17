@@ -11,7 +11,7 @@ import {
   ndmiToStatus,
   bsiToStatus,
 } from "@/hooks/useSatelliteStats";
-import { getLocale } from "@sicilia-soil/core";
+import { getLocale } from "@sikelia-soil/core";
 
 const locale = getLocale("es");
 const actionsContent = locale.ui?.actions;

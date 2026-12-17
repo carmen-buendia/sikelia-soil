@@ -65,7 +65,6 @@ licenses.json
 
 # Local SQLite database
 **/data/*.db
-apps/web/data/finca-boundary.json
 
 # Security & Certificates
 *.pem
@@ -86,5 +85,3 @@ apps/web/data/*.db-shm
 .env.local
 .env.*.local
 
-# Farm polygon (real coords now in FARM_BOUNDARY_JSON env var)
-apps/web/data/finca-boundary.json

@@ -7,8 +7,8 @@
 //   • /features/recommendations/RecommendationsList (filters)
 
 import type { ComponentProps } from "react";
-import type { RecommendationPriority } from "@sicilia-soil/core";
-import { DataCard } from "@sicilia-soil/ui";
+import type { RecommendationPriority } from "@sikelia-soil/core";
+import { DataCard } from "@sikelia-soil/ui";
 
 type DataCardVariant = ComponentProps<typeof DataCard>["variant"];
 

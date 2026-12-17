@@ -4,7 +4,7 @@ import {
   LAYER_CONTENT,
   Locale,
   SatelliteLayer,
-} from "@sicilia-soil/core/content/locales/es/satellite";
+} from "@sikelia-soil/core/content/locales/es/satellite";
 
 export type { Locale, SatelliteLayer };
 

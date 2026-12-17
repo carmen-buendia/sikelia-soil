@@ -5,12 +5,12 @@ import type {
   SymbiosisResult,
   SymbiosisCategory,
   SymbiosisHostState,
-} from "@sicilia-soil/core";
+} from "@sikelia-soil/core";
 import {
   MYCORRHIZA_HOSTS,
   evaluateHostStatus,
   getHostById,
-} from "@sicilia-soil/core";
+} from "@sikelia-soil/core";
 
 // ============================================================================
 // Symbiosis Engine — Mide el ciclo regenerativo entre cubierta vegetal

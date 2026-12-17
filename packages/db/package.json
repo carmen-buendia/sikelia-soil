@@ -1,5 +1,5 @@
 {
-  "name": "@sicilia-soil/db",
+  "name": "@sikelia-soil/db",
   "version": "0.0.1",
   "private": true,
   "description": "Database layer for SikeliaSoil — Drizzle ORM + sql.js",
@@ -25,7 +25,7 @@
   },
   "dependencies": {
     "@libsql/client": "^0.14.0",
-    "@sicilia-soil/core": "workspace:*",
+    "@sikelia-soil/core": "workspace:*",
     "drizzle-orm": "^0.45.4"
   },
   "devDependencies": {

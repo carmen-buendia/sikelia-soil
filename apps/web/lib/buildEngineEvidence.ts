@@ -1,5 +1,5 @@
 // apps/web/lib/buildEngineEvidence.ts
-import type { EngineEvidence, EOEvidence } from "@sicilia-soil/core";
+import type { EngineEvidence, EOEvidence } from "@sikelia-soil/core";
 import type { SatelliteStatPoint } from "@/hooks/useSatelliteStats";
 
 interface IndexInput {

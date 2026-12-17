@@ -26,10 +26,10 @@
   "dependencies": {
     "@isola-node/adapters": "file:../../../isola-node-protocol/packages/adapters",
     "@isola-node/rule-engine": "file:../../../isola-node-protocol/packages/rule-engine",
-    "@sicilia-soil/core": "workspace:*",
-    "@sicilia-soil/db": "workspace:^",
-    "@sicilia-soil/ui": "workspace:*",
-    "@sicilia-soil/utils": "workspace:*",
+    "@sikelia-soil/core": "workspace:*",
+    "@sikelia-soil/db": "workspace:^",
+    "@sikelia-soil/ui": "workspace:*",
+    "@sikelia-soil/utils": "workspace:*",
     "bcryptjs": "^3.0.3",
     "echarts": "^5.5.1",
     "echarts-for-react": "^3.0.2",
@@ -66,5 +66,5 @@
   "bugs": {
     "url": "https://github.com/carmen-buendia/sikelia-soil/issues"
   },
-  "homepage": "https://sicilia-soil-web-8wx5.vercel.app/"
+  "homepage": "https://sikelia-soil-web-8wx5.vercel.app/"
 }

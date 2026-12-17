@@ -1,7 +1,7 @@
 // apps/web/components/features/crops/SystemTab.tsx
 "use client";
 
-import type { CropSystem } from "@sicilia-soil/core";
+import type { CropSystem } from "@sikelia-soil/core";
 import { HerbaceousRenderer } from "../renderers/HerbaceousRenderer";
 import { MixedRenderer } from "../renderers/MixedRenderer";
 import { WoodyRenderer } from "../renderers/WoodyRenderer";

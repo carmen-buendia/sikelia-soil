@@ -2,7 +2,7 @@
 "use client";
 
 import { Activity, Battery, Signal } from "lucide-react";
-import { getLocale, TELEMETRY_MOCK_SENSORS } from "@sicilia-soil/core";
+import { getLocale, TELEMETRY_MOCK_SENSORS } from "@sikelia-soil/core";
 
 const locale = getLocale("es");
 const telemetryContent = locale.ui.telemetry;

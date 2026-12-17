@@ -2,7 +2,7 @@
 "use client";
 
 import { Leaf, Droplets, Trees, ArrowRight } from "lucide-react";
-import type { ZoneData, ZoneStatus } from "@sicilia-soil/core";
+import type { ZoneData, ZoneStatus } from "@sikelia-soil/core";
 
 const STATUS_STYLES: Record<
   ZoneStatus | "unknown",

@@ -1,6 +1,6 @@
 import React, { useId } from "react";
 import { Info } from "lucide-react";
-import { DataCard } from "@sicilia-soil/ui";
+import { DataCard } from "@sikelia-soil/ui";
 
 type Status = "healthy" | "attention" | "alert";
 type TrendDirection = "up" | "down" | "flat";

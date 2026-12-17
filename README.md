@@ -30,7 +30,7 @@ We needed a way to monitor soil biology (fungi, carbon, moisture) in remote area
 This repository is a **pnpm workspace**. The frontend and the backend logic are split into independent packages to keep the code modular.
 
 ```text
-sicilia-soil/
+sikelia-soil/
 ├── apps/
 │   └── web/              Next.js 16 application (UI and Server Actions)
 │
@@ -50,10 +50,10 @@ _(Note: The backend infrastructure for syncing data with edge devices and the ge
 
 | Package                   | Responsibility                                                                                                |
 | :------------------------ | :------------------------------------------------------------------------------------------------------------ |
-| **`@sicilia-soil/core`**  | TypeScript interfaces (`CropSystem`, `CropObservation`), static locales, and preset configurations. No React. |
-| **`@sicilia-soil/db`**    | Database schema, Drizzle ORM setup, and libSQL/Turso connection management.                                   |
-| **`@sicilia-soil/ui`**    | Pure presentational React components (ECharts wrappers, DataCards). No business logic.                        |
-| **`@sicilia-soil/utils`** | Pure TypeScript functions (e.g., calculating the Symbiosis score). Runs on client and server.                 |
+| **`@sikelia-soil/core`**  | TypeScript interfaces (`CropSystem`, `CropObservation`), static locales, and preset configurations. No React. |
+| **`@sikelia-soil/db`**    | Database schema, Drizzle ORM setup, and libSQL/Turso connection management.                                   |
+| **`@sikelia-soil/ui`**    | Pure presentational React components (ECharts wrappers, DataCards). No business logic.                        |
+| **`@sikelia-soil/utils`** | Pure TypeScript functions (e.g., calculating the Symbiosis score). Runs on client and server.                 |
 | **`apps/web`**            | The Next.js App Router application. Routing, React Context providers, and Server Actions.                     |
 
 ---
@@ -68,8 +68,8 @@ _(Note: The backend infrastructure for syncing data with edge devices and the ge
 ### Installation
 
 ```bash
-git clone https://github.com/carmen-buendia/sicilia-soil.git
-cd sicilia-soil
+git clone https://github.com/carmen-buendia/sikelia-soil.git
+cd sikelia-soil
 pnpm install
 ```
 
@@ -133,9 +133,9 @@ Skip if using mode **A** (`file:./local.db`).
 
 - `curl -sSfL https://get.tur.so/install.sh | bash`
 - `turso auth login`
-- `turso db create sicilia-soil`
-- `turso db show sicilia-soil --url` → `TURSO_DATABASE_URL`
-- `turso db tokens create sicilia-soil` → `TURSO_AUTH_TOKEN`
+- `turso db create sikelia-soil`
+- `turso db show sikelia-soil --url` → `TURSO_DATABASE_URL`
+- `turso db tokens create sikelia-soil` → `TURSO_AUTH_TOKEN`
 
 #### 5. Important notes
 

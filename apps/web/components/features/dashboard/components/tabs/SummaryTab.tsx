@@ -7,7 +7,7 @@ import { useDashboardData } from "@/hooks/useDashboardData";
 import { useTodayEngine } from "@/hooks/useTodayEngine";
 import { useRecommendations } from "@/hooks/useRecommendations";
 import { useSummaryKpis } from "@/hooks/useSummaryKpis";
-import { getLocale } from "@sicilia-soil/core";
+import { getLocale } from "@sikelia-soil/core";
 import { SummaryAlerts } from "../SummaryAlerts";
 import { SummaryCarbon } from "../SummaryCarbon";
 import { SummaryKpis } from "../SummaryKpis";

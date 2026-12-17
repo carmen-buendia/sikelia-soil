@@ -2,7 +2,7 @@
 "use client";
 
 import { useMemo } from "react";
-import type { RecommendationItem } from "@sicilia-soil/core";
+import type { RecommendationItem } from "@sikelia-soil/core";
 import { decide } from "@isola-node/rule-engine";
 import type {
   EngineInput,

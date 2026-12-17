@@ -5,12 +5,12 @@ import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useCropSystemsContext } from "./CropSystemsProvider";
 import { X, MapPin, Navigation, Cpu } from "lucide-react";
-import { Button } from "@sicilia-soil/ui";
+import { Button } from "@sikelia-soil/ui";
 import type {
   SystemTemplate,
   CropSensor,
   CropSystem,
-} from "@sicilia-soil/core";
+} from "@sikelia-soil/core";
 
 interface SystemFormModalProps {
   systemToEdit?: CropSystem;

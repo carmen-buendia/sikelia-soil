@@ -14,9 +14,9 @@ import {
   WifiOff,
   Code,
 } from "lucide-react";
-import { getLocale } from "@sicilia-soil/core";
+import { getLocale } from "@sikelia-soil/core";
 import { verifySession, COOKIE_NAME } from "@/lib/auth/session";
-import { BrandLogo, Button, DataCard } from "@sicilia-soil/ui";
+import { BrandLogo, Button, DataCard } from "@sikelia-soil/ui";
 
 const locale = getLocale("es");
 
@@ -99,7 +99,7 @@ export default async function LandingPage() {
             </Button>
 
             <a
-              href="https://github.com/carmen-buendia/sicilia-soil"
+              href="https://github.com/carmen-buendia/sikelia-soil"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-2 px-8 py-4 bg-transparent border border-ink/20 text-ink font-mono text-xs uppercase tracking-widest font-bold hover:bg-paper transition-colors"

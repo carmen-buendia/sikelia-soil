@@ -1,7 +1,7 @@
 // apps/web/lib/dashboard/kpiHelpers.ts
 import { Leaf, type LucideIcon } from "lucide-react";
 import { DASHBOARD_ICONS } from "@/config/icon-map";
-import { getLocale } from "@sicilia-soil/core";
+import { getLocale } from "@sikelia-soil/core";
 
 const kpisContent = getLocale("es").kpis;
 

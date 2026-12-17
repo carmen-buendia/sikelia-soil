@@ -9,7 +9,7 @@ import {
   getAverageLight,
   getLowLightZones,
   getOptimalLightZones,
-} from "@sicilia-soil/core";
+} from "@sikelia-soil/core";
 
 export function useLightData() {
   return {

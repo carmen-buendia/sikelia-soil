@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { AlertTriangle, ArrowRight } from "lucide-react";
-import type { RecommendationItem } from "@sicilia-soil/core";
+import type { RecommendationItem } from "@sikelia-soil/core";
 import { PRIORITY_STYLES } from "@/config/recommendation.styles";
 
 interface SummaryAlertsProps {

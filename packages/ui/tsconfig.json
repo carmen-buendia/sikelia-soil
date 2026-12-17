@@ -4,10 +4,10 @@
     "noEmit": true,
     "types": ["node"],
     "paths": {
-      "@sicilia-soil/core": ["./../core/src"],
-      "@sicilia-soil/core/*": ["./../core/src/*"],
-      "@sicilia-soil/utils": ["./../utils/src"],
-      "@sicilia-soil/utils/*": ["./../utils/src/*"]
+      "@sikelia-soil/core": ["./../core/src"],
+      "@sikelia-soil/core/*": ["./../core/src/*"],
+      "@sikelia-soil/utils": ["./../utils/src"],
+      "@sikelia-soil/utils/*": ["./../utils/src/*"]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.tsx"],

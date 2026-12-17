@@ -11,8 +11,8 @@
     "resolveJsonModule": true,
     "noEmit": true,
     "paths": {
-      "@sicilia-soil/core": ["./../core/src"],
-      "@sicilia-soil/core/*": ["./../core/src/*"]
+      "@sikelia-soil/core": ["./../core/src"],
+      "@sikelia-soil/core/*": ["./../core/src/*"]
     }
   },
   "include": ["src/**/*.ts"],

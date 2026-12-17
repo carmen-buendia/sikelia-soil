@@ -1,4 +1,4 @@
-# @sicilia-soil/db
+# @sikelia-soil/db
 
 Database layer for SikeliaSoil, built with [Drizzle ORM](https://orm.drizzle.team)
 and [libSQL](https://github.com/tursodatabase/libsql) (Turso).
@@ -74,8 +74,8 @@ change a table in `src/schema/`, run the following commands from the root of
 the monorepo:
 
 ```bash
-pnpm --filter @sicilia-soil/db db:generate
-pnpm --filter @sicilia-soil/db db:migrate
+pnpm --filter @sikelia-soil/db db:generate
+pnpm --filter @sikelia-soil/db db:migrate
 ```
 
 ## Data Sovereignty

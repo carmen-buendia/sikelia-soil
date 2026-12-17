@@ -6,8 +6,8 @@ import {
   WATER_CONTROL_DEFAULT,
   WATER_FORECAST_DEFAULT,
   WATER_LAST_READING_MINUTES,
-} from "@sicilia-soil/core";
-import { getZones, getIrrigationTargets } from "@sicilia-soil/core/site";
+} from "@sikelia-soil/core";
+import { getZones, getIrrigationTargets } from "@sikelia-soil/core/site";
 
 export function useWaterData() {
   const zones = getZones().map((config) => {

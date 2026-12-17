@@ -7,8 +7,8 @@ import Link from "next/link";
 import { ArrowLeft, Brain } from "lucide-react";
 import { RecommendationsList } from "@/components/features/recommendations";
 import { useRecommendations } from "@/hooks/useRecommendations";
-import { getLocale } from "@sicilia-soil/core";
-import { DataCard } from "@sicilia-soil/ui";
+import { getLocale } from "@sikelia-soil/core";
+import { DataCard } from "@sikelia-soil/ui";
 
 const locale = getLocale("es");
 const engineContent = locale.engine;

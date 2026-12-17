@@ -1,4 +1,4 @@
-import { DashboardRecommendation } from "@sicilia-soil/core/types/monitoring.types";
+import { DashboardRecommendation } from "@sikelia-soil/core/types/monitoring.types";
 
 export const getTemperatureRecommendations = (
   temp: number,

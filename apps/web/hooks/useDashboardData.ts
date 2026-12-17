@@ -8,7 +8,7 @@ import type {
   DashboardKpi,
   ZoneData,
   ZoneStatus,
-} from "@sicilia-soil/core";
+} from "@sikelia-soil/core";
 import { useFincaSatellite } from "@/hooks/useFincaSatellite";
 
 const FINCA_AREA_HA = 0.5; // pendiente: calcular con L.GeometryUtil.geodesicArea

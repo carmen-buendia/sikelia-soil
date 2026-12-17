@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import {
   ENGINE_CONTEXT_DEFAULT,
   type EngineEvidence,
-} from "@sicilia-soil/core";
+} from "@sikelia-soil/core";
 import { decide } from "@isola-node/rule-engine";
 import type {
   EngineRule,

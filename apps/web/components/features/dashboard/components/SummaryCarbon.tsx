@@ -2,7 +2,7 @@
 "use client";
 
 import { Trees } from "lucide-react";
-import type { CarbonSummary } from "@sicilia-soil/core";
+import type { CarbonSummary } from "@sikelia-soil/core";
 
 interface SummaryCarbonProps {
   carbon: CarbonSummary;

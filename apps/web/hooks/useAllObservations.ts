@@ -2,7 +2,7 @@
 "use client";
 
 import { useMemo } from "react";
-import type { CropObservation } from "@sicilia-soil/core";
+import type { CropObservation } from "@sikelia-soil/core";
 import { useCropSystemsContext } from "@/components/features/crops/CropSystemsProvider";
 import { buildSystemObservations } from "./buildSystemObservations";
 import { buildSatelliteObservation } from "./buildSatelliteObservation";

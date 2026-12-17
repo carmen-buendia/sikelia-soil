@@ -1,5 +1,5 @@
 // apps/web/hooks/buildSatelliteObservation.ts
-import type { CropObservation, CropSystem } from "@sicilia-soil/core";
+import type { CropObservation, CropSystem } from "@sikelia-soil/core";
 import {
   ndviToStatus,
   trend,

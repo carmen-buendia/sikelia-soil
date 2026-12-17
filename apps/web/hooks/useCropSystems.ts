@@ -2,10 +2,10 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import type { CropSystem } from "@sicilia-soil/core";
-import { buildCoverFallowPreset } from "@sicilia-soil/core";
+import type { CropSystem } from "@sikelia-soil/core";
+import { buildCoverFallowPreset } from "@sikelia-soil/core";
 
-const STORAGE_KEY = "sicilia-soil:crop-systems";
+const STORAGE_KEY = "sikelia-soil:crop-systems";
 const isDemoMode = process.env.NEXT_PUBLIC_DEMO_MODE !== "false";
 
 function getDefaultState(): CropSystem[] {

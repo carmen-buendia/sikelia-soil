@@ -3,7 +3,7 @@
 
 import { useMemo } from "react";
 import type { LucideIcon } from "lucide-react";
-import type { DashboardKpi } from "@sicilia-soil/core";
+import type { DashboardKpi } from "@sikelia-soil/core";
 import { useDashboardData } from "@/hooks/useDashboardData";
 import { useFincaSatellite } from "@/hooks/useFincaSatellite";
 import {

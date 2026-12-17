@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { getLocale } from "@sicilia-soil/core";
+import { getLocale } from "@sikelia-soil/core";
 import { Sprout, ShieldCheck, UserPlus, ArrowLeft } from "lucide-react";
 import { register } from "./actions";
-import { Button } from "@sicilia-soil/ui";
+import { Button } from "@sikelia-soil/ui";
 
 const locale = getLocale("es");
 const authContent = locale.ui.auth;

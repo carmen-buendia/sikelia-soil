@@ -2,7 +2,7 @@ import type {
   Notification,
   NotificationSeverity,
   RecommendationItem,
-} from "@sicilia-soil/core";
+} from "@sikelia-soil/core";
 
 const PRIORITY_TO_SEVERITY: Record<string, NotificationSeverity> = {
   urgent: "critical",

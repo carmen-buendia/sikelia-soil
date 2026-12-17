@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
-import type { CycleStage } from "@sicilia-soil/core";
+import type { CycleStage } from "@sikelia-soil/core";
 
 interface CycleDiagramProps {
   stages: CycleStage[];

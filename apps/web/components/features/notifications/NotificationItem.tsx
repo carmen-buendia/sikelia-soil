@@ -4,9 +4,9 @@
 import type { ComponentProps } from "react";
 import { AlertTriangle, CheckCircle2, Info, XCircle } from "lucide-react";
 import Link from "next/link";
-import type { Notification, NotificationSeverity } from "@sicilia-soil/core";
-import { getLocale } from "@sicilia-soil/core";
-import { DataCard } from "@sicilia-soil/ui";
+import type { Notification, NotificationSeverity } from "@sikelia-soil/core";
+import { getLocale } from "@sikelia-soil/core";
+import { DataCard } from "@sikelia-soil/ui";
 
 const locale = getLocale("es");
 const notificationsContent = locale.ui.notifications;
