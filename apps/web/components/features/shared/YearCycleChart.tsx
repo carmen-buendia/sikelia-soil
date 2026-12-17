@@ -1,7 +1,7 @@
 "use client";
 
 import { SoilChart, SOIL_COLORS } from "./SoilChart";
-import type { YearCycleData } from "@sicilia-soil/core";
+import type { YearCycleData } from "@sikelia-soil/core";
 
 interface YearCycleLegendItem {
   key: string;

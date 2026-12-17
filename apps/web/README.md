@@ -1,4 +1,4 @@
-# @sicilia-soil/web
+# @sikelia-soil/web
 
 //TODO: I need to refactor this file to adapt it to the new website; this content has become deprecated.
 
@@ -75,14 +75,14 @@ apps/web/
 ```
 apps/web/hooks/useXxxData.ts
         ↓
-@sicilia-soil/core (types + mock data)
+@sikelia-soil/core (types + mock data)
         ↓
-@sicilia-soil/utils (engines)
+@sikelia-soil/utils (engines)
         ↓
 Components (features/)
 ```
 
-Once the backend is ready, hooks will fetch from `/api/*` instead of reading from `@sicilia-soil/core/data`.
+Once the backend is ready, hooks will fetch from `/api/*` instead of reading from `@sikelia-soil/core/data`.
 
 ---
 

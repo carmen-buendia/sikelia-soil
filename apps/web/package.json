@@ -26,22 +26,26 @@
   "dependencies": {
     "@isola-node/adapters": "file:../../../isola-node-protocol/packages/adapters",
     "@isola-node/rule-engine": "file:../../../isola-node-protocol/packages/rule-engine",
-    "@sicilia-soil/core": "workspace:*",
-    "@sicilia-soil/db": "workspace:^",
-    "@sicilia-soil/ui": "workspace:*",
-    "@sicilia-soil/utils": "workspace:*",
+    "@sikelia-soil/core": "workspace:*",
+    "@sikelia-soil/db": "workspace:^",
+    "@sikelia-soil/ui": "workspace:*",
+    "@sikelia-soil/utils": "workspace:*",
     "bcryptjs": "^3.0.3",
     "echarts": "^5.5.1",
     "echarts-for-react": "^3.0.2",
     "jose": "^6.2.12",
+    "leaflet": "^1.9.4",
+    "leaflet-side-by-side": "^2.2.0",
     "lucide-react": "^0.309.0",
     "next": "16.4.5",
     "next-intl": "^4.15.1",
     "react": "^18.2.0",
-    "react-dom": "^18.2.0"
+    "react-dom": "^18.2.0",
+    "react-leaflet": "^5.0.0"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",
+    "@types/leaflet": "^1.9.23",
     "@types/node": "^20.11.5",
     "@types/react": "^18.2.0",
     "@types/react-dom": "^18.2.0",
@@ -62,5 +66,5 @@
   "bugs": {
     "url": "https://github.com/carmen-buendia/sikelia-soil/issues"
   },
-  "homepage": "https://sicilia-soil-web-8wx5.vercel.app/"
+  "homepage": "https://sikelia-soil-web-8wx5.vercel.app/"
 }

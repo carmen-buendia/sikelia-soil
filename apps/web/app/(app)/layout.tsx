@@ -2,7 +2,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { verifySession, COOKIE_NAME } from "@/lib/auth/session";
-import { getUserById } from "@sicilia-soil/db";
+import { getUserById } from "@sikelia-soil/db";
 import { Navbar } from "@/components/layout/Navbar";
 import { AppFooter } from "@/components/layout/AppFooter";
 import { CropSystemsProvider } from "@/components/features/crops/CropSystemsProvider";

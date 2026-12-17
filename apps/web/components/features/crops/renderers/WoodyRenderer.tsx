@@ -3,9 +3,9 @@
 
 import { Droplets, Thermometer, TreeDeciduous } from "lucide-react";
 import { SoilChart, SOIL_COLORS } from "@/components/features/shared";
-import { DataCard } from "@sicilia-soil/ui";
-import { getLocale } from "@sicilia-soil/core";
-import type { CropSystem } from "@sicilia-soil/core";
+import { DataCard } from "@sikelia-soil/ui";
+import { getLocale } from "@sikelia-soil/core";
+import type { CropSystem } from "@sikelia-soil/core";
 
 const locale = getLocale("es");
 const woodyContent = locale.content.cropsPage.woody;

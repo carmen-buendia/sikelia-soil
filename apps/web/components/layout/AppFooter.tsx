@@ -1,7 +1,7 @@
 // apps/web/components/layout/AppFooter.tsx
 import Link from "next/link";
-import { getLocale } from "@sicilia-soil/core";
-import { BrandLogo, SikeliaLogo } from "@sicilia-soil/ui";
+import { getLocale } from "@sikelia-soil/core";
+import { BrandLogo, SikeliaLogo } from "@sikelia-soil/ui";
 
 const locale = getLocale("es");
 const appContent = locale.ui.app;
@@ -32,7 +32,7 @@ export function AppFooter() {
           </Link>
           <span className="text-ink/20">/</span>
           <a
-            href="https://github.com/carmen-buendia/sicilia-soil"
+            href="https://github.com/carmen-buendia/sikelia-soil"
             target="_blank"
             rel="noopener noreferrer"
             className="hover:text-solar transition-colors"
@@ -41,7 +41,7 @@ export function AppFooter() {
           </a>
           <span className="text-ink/20">/</span>
           <a
-            href="https://github.com/carmen-buendia/sicilia-soil/blob/master/LICENSE"
+            href="https://github.com/carmen-buendia/sikelia-soil/blob/master/LICENSE"
             target="_blank"
             rel="noopener noreferrer"
             className="hover:text-solar transition-colors"

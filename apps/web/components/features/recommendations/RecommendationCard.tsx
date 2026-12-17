@@ -2,9 +2,9 @@
 "use client";
 
 import { Zap, Activity } from "lucide-react";
-import type { RecommendationItem } from "@sicilia-soil/core";
-import { getLocale } from "@sicilia-soil/core";
-import { Button, DataCard } from "@sicilia-soil/ui";
+import type { RecommendationItem } from "@sikelia-soil/core";
+import { getLocale } from "@sikelia-soil/core";
+import { Button, DataCard } from "@sikelia-soil/ui";
 import { PRIORITY_STYLES } from "@/config/recommendation.styles";
 import { RECOMMENDATION_ICONS } from "@/config/icon-map";
 

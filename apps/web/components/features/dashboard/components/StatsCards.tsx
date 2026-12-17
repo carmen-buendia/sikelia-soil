@@ -1,15 +1,29 @@
 import React, { useId } from "react";
 import { Info } from "lucide-react";
-import { DataCard } from "@sicilia-soil/ui";
+import { DataCard } from "@sikelia-soil/ui";
+
+type Status = "healthy" | "attention" | "alert";
+type TrendDirection = "up" | "down" | "flat";
 
 interface StatsCardProps {
   value: string;
   label: string;
   icon: React.ReactNode;
   subtext?: string;
-  /** Texto de ayuda que aparece al pasar el ratón o al enfocar el tile con el teclado. */
   help?: string;
+  /** Si true, muestra "…" en lugar de value */
+  loading?: boolean;
+  /** Color de estado (punto o borde) */
+  status?: Status;
+  /** Tendencia respecto a la observación anterior */
+  trend?: { delta: number; direction: TrendDirection };
 }
+
+const statusColor: Record<Status, string> = {
+  healthy: "bg-[#4D9221]",
+  attention: "bg-[#D9A15E]",
+  alert: "bg-[#A6611A]",
+};
 
 export const StatsCard = ({
   value,
@@ -17,8 +31,20 @@ export const StatsCard = ({
   icon,
   subtext,
   help,
+  loading,
+  status,
+  trend,
 }: StatsCardProps) => {
   const helpId = useId();
+
+  const trendSymbol =
+    trend?.direction === "up" ? "▲" : trend?.direction === "down" ? "▼" : "—";
+  const trendColor =
+    trend?.direction === "up"
+      ? "text-[#1C7838]"
+      : trend?.direction === "down"
+        ? "text-[#A6611A]"
+        : "text-ink/40";
 
   return (
     <DataCard
@@ -34,23 +60,38 @@ export const StatsCard = ({
           <div className="text-ink/40 group-hover:text-chloro transition-colors">
             {icon}
           </div>
-          {help ? (
-            <Info
-              className="w-3.5 h-3.5 text-ink/30 group-hover:text-ink/70 transition-colors"
-              aria-hidden="true"
-            />
-          ) : (
-            <div className="w-1.5 h-1.5 border border-ink/20 rounded-full" />
-          )}
+          <div className="flex items-center gap-2">
+            {status && (
+              <span
+                className={`inline-block w-2 h-2 rounded-full ${statusColor[status]}`}
+                aria-label={status}
+              />
+            )}
+            {help ? (
+              <Info
+                className="w-3.5 h-3.5 text-ink/30 group-hover:text-ink/70 transition-colors"
+                aria-hidden="true"
+              />
+            ) : (
+              <div className="w-1.5 h-1.5 border border-ink/20 rounded-full" />
+            )}
+          </div>
         </div>
 
         <div>
           <p className="font-mono text-[10px] sm:text-xs uppercase tracking-widest text-ink/50 font-bold mb-1">
             {label}
           </p>
-          <p className="font-mono text-3xl font-bold text-ink leading-none mt-1">
-            {value}
-          </p>
+          <div className="flex items-baseline gap-2 mt-1">
+            <p className="font-mono text-3xl font-bold text-ink leading-none">
+              {loading ? "…" : value}
+            </p>
+            {trend && !loading && (
+              <span className={`font-mono text-xs ${trendColor}`}>
+                {trendSymbol} {Math.abs(trend.delta).toFixed(2)}
+              </span>
+            )}
+          </div>
           {subtext && (
             <p className="font-sans text-xs text-ink/40 mt-2">{subtext}</p>
           )}

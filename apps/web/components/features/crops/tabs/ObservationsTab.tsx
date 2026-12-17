@@ -2,8 +2,8 @@
 "use client";
 
 import { CheckCircle2, AlertTriangle, Info } from "lucide-react";
-import { DataCard } from "@sicilia-soil/ui";
-import { getLocale } from "@sicilia-soil/core";
+import { DataCard } from "@sikelia-soil/ui";
+import { getLocale } from "@sikelia-soil/core";
 import { useAllObservations } from "@/hooks/useAllObservations";
 
 const locale = getLocale("es");

@@ -2,7 +2,7 @@ import {
   type EngineContext,
   type EngineEvidence,
   getLocale,
-} from "@sicilia-soil/core";
+} from "@sikelia-soil/core";
 import {
   ENGINE_STATE_THEME,
   SOURCE_META,
@@ -24,7 +24,7 @@ import {
   Sparkles,
   XCircle,
 } from "lucide-react";
-import { Button, DataCard } from "@sicilia-soil/ui";
+import { Button, DataCard } from "@sikelia-soil/ui";
 import { EngineOutput } from "@isola-node/rule-engine";
 
 interface SystemStatusCardProps {

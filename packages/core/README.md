@@ -1,4 +1,4 @@
-# @sicilia-soil/core
+# @sikelia-soil/core
 
 Types, mock data, and static configuration for SikeliaSoil.
 
@@ -25,7 +25,7 @@ import {
   ENGINE_EVIDENCE_DEFAULT,
   type EngineContext,
   type EngineEvidence,
-} from "@sicilia-soil/core";
+} from "@sikelia-soil/core";
 ```
 
 ## About the mock data

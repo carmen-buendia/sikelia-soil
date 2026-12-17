@@ -1,4 +1,4 @@
-import type { CopernicusData, IndexMetric } from "@sicilia-soil/core";
+import type { CopernicusData, IndexMetric } from "@sikelia-soil/core";
 
 // ============================================================================
 // Color Helpers

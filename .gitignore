@@ -73,3 +73,15 @@ licenses.json
 *.p12
 *.pfx
 secrets/
+
+# Local dev SQLite
+apps/web/data/*.db
+apps/web/data/*.db-journal
+apps/web/data/*.db-wal
+apps/web/data/*.db-shm
+
+# Env
+.env
+.env.local
+.env.*.local
+

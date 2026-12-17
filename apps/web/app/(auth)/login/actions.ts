@@ -7,7 +7,7 @@ import { createSession, COOKIE_NAME } from "@/lib/auth/session";
 import {
   getUserWithCredentialsByEmail,
   updateLastLogin,
-} from "@sicilia-soil/db";
+} from "@sikelia-soil/db";
 
 export async function login(formData: FormData) {
   const email = formData.get("email") as string;

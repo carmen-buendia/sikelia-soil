@@ -3,9 +3,9 @@
 
 import { AlertTriangle, TrendingDown } from "lucide-react";
 import { SoilChart, SOIL_COLORS } from "@/components/features/shared";
-import type { CropSystem } from "@sicilia-soil/core";
-import { getLocale } from "@sicilia-soil/core";
-import { DataCard } from "@sicilia-soil/ui";
+import type { CropSystem } from "@sikelia-soil/core";
+import { getLocale } from "@sikelia-soil/core";
+import { DataCard } from "@sikelia-soil/ui";
 
 const locale = getLocale("es");
 const remediationContent = locale.content.soilHealthTabs.remediation;

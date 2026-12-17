@@ -1,4 +1,4 @@
-# @sicilia-soil/ui
+# @sikelia-soil/ui
 
 > Reusable React components. No domain logic.
 
@@ -23,7 +23,7 @@ packages/ui/src/
 ## Usage
 
 ```tsx
-import { Button, Chip, MycologyChart } from "@sicilia-soil/ui";
+import { Button, Chip, MycologyChart } from "@sikelia-soil/ui";
 ```
 
 ---

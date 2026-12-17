@@ -3,9 +3,9 @@
 import { useState, useEffect, useRef } from "react";
 import { Bell } from "lucide-react";
 import { useNotifications } from "@/hooks/useNotifications";
-import { getLocale } from "@sicilia-soil/core";
+import { getLocale } from "@sikelia-soil/core";
 import { NotificationPanel } from "./NotificationPanel";
-import { Button } from "@sicilia-soil/ui";
+import { Button } from "@sikelia-soil/ui";
 
 const locale = getLocale("es");
 const notificationsContent = locale.ui.notifications;

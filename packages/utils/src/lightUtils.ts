@@ -1,4 +1,4 @@
-import { DashboardRecommendation } from "@sicilia-soil/core";
+import { DashboardRecommendation } from "@sikelia-soil/core";
 
 export const getLightRecommendations = (
   light: number,

@@ -1,58 +1,122 @@
+// apps/web/hooks/useDashboardData.ts
 "use client";
 
-import { useState, useEffect } from "react";
-import {
-  SENSOR_READINGS_DEFAULT,
-  KPIS_DEFAULT,
-  CARBON_DEFAULT,
-} from "@sicilia-soil/core";
-import { getZones } from "@sicilia-soil/core/site";
-import { createAdapter } from "@isola-node/adapters";
+import { useMemo } from "react";
+import type {
+  CarbonSummary,
+  DashboardData,
+  DashboardKpi,
+  ZoneData,
+  ZoneStatus,
+} from "@sikelia-soil/core";
+import { useFincaSatellite } from "@/hooks/useFincaSatellite";
 
-// 1. Creamos el adaptador una sola vez, fuera del hook.
-// Usamos los datos antiguos como "mock" para no romper nada.
-const sensorAdapter = createAdapter({
-  kind: "mock",
-  metadata: { id: "sicilia-soil", kind: "mock", name: "Sensores Sikelia" },
-  data: SENSOR_READINGS_DEFAULT,
-  getTimestamp: () => new Date().toISOString(), 
-});
+const FINCA_AREA_HA = 0.5; // pendiente: calcular con L.GeometryUtil.geodesicArea
+
+// SHI satelital provisional (0-100), determinista y auditable.
+// Sustituir por SHI de laboratorio cuando exista muestreo.
+function satelliteSHI(
+  ndvi: number | null,
+  ndmi: number | null,
+  bsi: number | null,
+): number | null {
+  const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
+  const parts: { w: number; v: number }[] = [];
+  if (ndvi != null) parts.push({ w: 0.55, v: clamp01(ndvi / 0.8) });
+  if (ndmi != null) parts.push({ w: 0.3, v: clamp01((ndmi + 0.2) / 0.7) });
+  if (bsi != null) parts.push({ w: 0.15, v: 1 - clamp01(bsi / 0.4) });
+  const totalW = parts.reduce((s, p) => s + p.w, 0);
+  if (totalW === 0) return null;
+  const score = parts.reduce((s, p) => s + p.w * p.v, 0) / totalW;
+  return Math.round(score * 100);
+}
+
+function statusFromNdvi(mean: number | null): ZoneStatus | "unknown" {
+  if (mean == null) return "unknown";
+  if (mean >= 0.5) return "healthy";
+  if (mean >= 0.35) return "attention";
+  return "alert";
+}
 
 export function useDashboardData() {
-  const [zones, setZones] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const { loading, error, latest } = useFincaSatellite(12);
+  const ndvi = latest.NDVI;
+  const ndmi = latest.NDMI;
+  const bsi = latest.BSI;
 
-  useEffect(() => {
-    async function loadData() {
-      // 2. Usamos TU adaptador para obtener los datos
-      const readings = await sensorAdapter.getReadings({
-        from: "2020-01-01T00:00:00Z",
-        to: "2030-01-01T00:00:00Z",
-      });
+  const shiSat = satelliteSHI(
+    ndvi?.mean ?? null,
+    ndmi?.mean ?? null,
+    bsi?.mean ?? null,
+  );
 
-      // 3. Mapeamos los datos exactamente igual que antes
-      const mappedZones = getZones().map((config) => {
-        const reading = readings.find((r) => r.sensorId === config.sensorId);
+  const kpis: DashboardKpi[] = useMemo(
+    () => [
+      {
+        id: "kpi-soil-health",
+        value: shiSat != null ? `${shiSat}/100` : "—",
+        icon: "leaf",
+      },
+      {
+        id: "kpi-ndvi",
+        value: ndvi ? ndvi.mean.toFixed(2) : "—",
+        icon: "leaf",
+      },
+      { id: "kpi-soil-moisture", value: "—", icon: "droplet" },
+      { id: "kpi-organic-carbon", value: "—", icon: "leaf" },
+      { id: "kpi-co2", value: "—", icon: "trees" },
+      { id: "kpi-mycorrhiza", value: "—", icon: "activity" },
+    ],
+    [shiSat, ndvi],
+  );
 
-        return {
-          id: config.id,
-          sensorId: config.sensorId,
-          location: config.location,
-          currentCropId: config.currentCropId,
-          moisture: reading?.moisture ?? 0,
-          temperature: reading?.temperature ?? 0,
-          light: reading?.light ?? 0,
-          wind: reading?.wind ?? 0,
-          statusKey: reading?.statusKey ?? "offline",
-        };
-      });
+  const zones: ZoneData[] = useMemo(() => {
+    if (!ndvi) return [];
+    return [
+      {
+        id: "finca-assoro",
+        name: "Finca Assoro",
+        icon: "🌱",
+        areaHa: FINCA_AREA_HA,
+        soilHealth: shiSat,
+        moisture: null,
+        organicCarbon: null,
+        mycorrhizae: null,
+        status: statusFromNdvi(ndvi.mean),
+        lastObservation: ndvi.to,
+      },
+    ];
+  }, [ndvi, shiSat]);
 
-      setZones(mappedZones);
-      setIsLoading(false);
-    }
+  const carbon: CarbonSummary = useMemo(
+    () => ({
+      organicCarbonPercent: null,
+      bulkDensity: null,
+      depth: 30,
+      co2Sequestration: null,
+    }),
+    [],
+  );
 
-    loadData();
-  }, []);
+  const data: DashboardData | null = useMemo(() => {
+    if (loading) return null;
+    return {
+      stats: {
+        avgHumidity: null,
+        avgTemperature: null,
+        avgLight: null,
+        activeAlerts: 0, // lo calcula el motor
+      },
+      zones,
+    };
+  }, [loading, zones]);
 
-  return { zones, kpis: KPIS_DEFAULT, carbon: CARBON_DEFAULT, isLoading };
+  return {
+    data,
+    isLoading: loading,
+    error,
+    zones,
+    kpis,
+    carbon,
+  };
 }

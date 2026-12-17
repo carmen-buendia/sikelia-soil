@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getLocale } from "@sicilia-soil/core";
+import { getLocale } from "@sikelia-soil/core";
 import {
   ArrowLeft,
   Satellite,
@@ -15,7 +15,7 @@ import {
   BellRing,
   ShieldCheck,
 } from "lucide-react";
-import { BrandLogo, Button, DataCard } from "@sicilia-soil/ui";
+import { BrandLogo, Button, DataCard } from "@sikelia-soil/ui";
 
 const locale = getLocale("es");
 const about = locale.content.about;
@@ -272,7 +272,7 @@ export default function AboutPage() {
           </p>
           <div className="flex flex-wrap gap-3">
             <Button
-              href="https://github.com/carmen-buendia/sicilia-soil"
+              href="https://github.com/carmen-buendia/sikelia-soil"
               external
               variant="dark"
               className="!!rounded-none hover:scale-100 px-5 py-2.5 text-sm"

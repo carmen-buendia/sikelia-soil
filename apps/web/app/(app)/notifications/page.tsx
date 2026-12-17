@@ -4,8 +4,8 @@ import Link from "next/link";
 import { ArrowLeft, Bell, CheckCheck, Trash2 } from "lucide-react";
 import { useNotifications } from "@/hooks/useNotifications";
 import { NotificationItem } from "@/components/features/notifications";
-import { getLocale } from "@sicilia-soil/core";
-import { Button, DataCard } from "@sicilia-soil/ui";
+import { getLocale } from "@sikelia-soil/core";
+import { Button, DataCard } from "@sikelia-soil/ui";
 
 const locale = getLocale("es");
 const notificationsContent = locale.ui.notificationsPage;

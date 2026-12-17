@@ -1,4 +1,4 @@
-# @sicilia-soil/utils
+# @sikelia-soil/utils
 
 > Pure logic, domain engines, and calculations.
 
@@ -29,7 +29,7 @@ packages/utils/src/
 Calculates the mycorrhizal symbiosis score from soil biology indicators.
 
 ```ts
-import { calculateSymbiosisScore } from "@sicilia-soil/utils";
+import { calculateSymbiosisScore } from "@sikelia-soil/utils";
 
 const symbiosis = calculateSymbiosisScore({
   espartoHealth: 92,
@@ -44,7 +44,7 @@ const symbiosis = calculateSymbiosisScore({
 Converts recommendations into notifications based on priority.
 
 ```ts
-import { buildNotifications } from "@sicilia-soil/utils";
+import { buildNotifications } from "@sikelia-soil/utils";
 ```
 
 ## Conventions

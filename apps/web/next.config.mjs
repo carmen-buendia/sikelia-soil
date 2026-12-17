@@ -27,10 +27,10 @@ const nextConfig = {
   },
 
   transpilePackages: [
-    "@sicilia-soil/core",
-    "@sicilia-soil/db",
-    "@sicilia-soil/ui",
-    "@sicilia-soil/utils",
+    "@sikelia-soil/core",
+    "@sikelia-soil/db",
+    "@sikelia-soil/ui",
+    "@sikelia-soil/utils",
     "@isola-node/rule-engine",
     "@isola-node/adapters",
   ],

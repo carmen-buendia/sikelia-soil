@@ -1,5 +1,5 @@
 // apps/web/config/icon-maps.ts
-import { RecommendationCategory } from "@sicilia-soil/core";
+import { RecommendationCategory } from "@sikelia-soil/core";
 import {
   Leaf,
   TrendingUp,
