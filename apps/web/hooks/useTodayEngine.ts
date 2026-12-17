@@ -132,14 +132,6 @@ export function useTodayEngine(): UseTodayEngineReturn {
 
     const output = decide(input, SICILIA_RULES, evidenceAdapter);
 
-    // Diagnóstico temporal (quítalo cuando veas que salta la regla)
-    if (typeof window !== "undefined") {
-      console.log("[useTodayEngine] input:", input.data, "output:", {
-        fired: output.firedRules.map((r) => r.ruleId),
-        confidence: output.confidence,
-      });
-    }
-
     return {
       output,
       context: ENGINE_CONTEXT_DEFAULT,

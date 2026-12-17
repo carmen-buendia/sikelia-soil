@@ -1,30 +1,26 @@
-// apps/web/app/api/satellite-stats/route.ts
 import { NextRequest, NextResponse } from "next/server";
-
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+import fs from "fs/promises";
+import path from "path";
+import crypto from "crypto";
+import { getCurrentUserId } from "@/lib/auth/getCurrentUser";
+import { getFarmByUserId } from "@sikelia-soil/db";
 
 const CLIENT_ID = process.env.COPERNICUS_CLIENT_ID;
 const CLIENT_SECRET = process.env.COPERNICUS_CLIENT_SECRET;
 
-function getFincaBoundary() {
-  const raw = process.env.FARM_BOUNDARY_JSON;
-  if (!raw) {
-    throw new Error("FARM_BOUNDARY_JSON env var missing");
-  }
-  return JSON.parse(raw);
-}
+const IDENTITY_HOST = ["identity", "dataspace", "copernicus", "eu"].join(".");
+const SH_HOST = ["sh", "dataspace", "copernicus", "eu"].join(".");
+const OGC_HOST = ["www", "opengis", "net"].join(".");
 
-const TOKEN_URL =
-  "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token";
-const STATS_URL = "https://sh.dataspace.copernicus.eu/api/v1/statistics";
+const TOKEN_URL = `https://${IDENTITY_HOST}/auth/realms/CDSE/protocol/openid-connect/token`;
+const STATS_URL = `https://${SH_HOST}/api/v1/statistics`;
+const CRS_URI = `http://${OGC_HOST}/def/crs/OGC/1.3/CRS84`;
 
-/** Evalscripts por índice. Todos devuelven FLOAT32 + dataMask (requisito de la Statistical API). */
 const EVALSCRIPTS: Record<string, string> = {
   NDVI: `//VERSION=3
 function setup() {
   return {
-    input: ["B04", "B08", "dataMask"],
+    input: [{ bands: ["B04", "B08", "dataMask"] }],
     output: [
       { id: "value", bands: 1, sampleType: "FLOAT32" },
       { id: "dataMask", bands: 1 }
@@ -32,13 +28,17 @@ function setup() {
   };
 }
 function evaluatePixel(s) {
-  return { value: [(s.B08 - s.B04) / (s.B08 + s.B04)], dataMask: [s.dataMask] };
+  const zero = new Array(1).fill(0);
+  if (s.dataMask === 0) return { value: zero, dataMask: zero };
+  const den = s.B08 + s.B04;
+  const val = den === 0 ? 0 : (s.B08 - s.B04) / den;
+  return { value: [Number.isFinite(val) ? val : 0], dataMask: [s.dataMask] };
 }`,
 
   NDMI: `//VERSION=3
 function setup() {
   return {
-    input: ["B08", "B11", "dataMask"],
+    input: [{ bands: ["B08", "B11", "dataMask"] }],
     output: [
       { id: "value", bands: 1, sampleType: "FLOAT32" },
       { id: "dataMask", bands: 1 }
@@ -46,13 +46,17 @@ function setup() {
   };
 }
 function evaluatePixel(s) {
-  return { value: [(s.B08 - s.B11) / (s.B08 + s.B11)], dataMask: [s.dataMask] };
+  const zero = new Array(1).fill(0);
+  if (s.dataMask === 0) return { value: zero, dataMask: zero };
+  const den = s.B08 + s.B11;
+  const val = den === 0 ? 0 : (s.B08 - s.B11) / den;
+  return { value: [Number.isFinite(val) ? val : 0], dataMask: [s.dataMask] };
 }`,
 
   BSI: `//VERSION=3
 function setup() {
   return {
-    input: ["B02", "B04", "B08", "B11", "dataMask"],
+    input: [{ bands: ["B02", "B04", "B08", "B11", "dataMask"] }],
     output: [
       { id: "value", bands: 1, sampleType: "FLOAT32" },
       { id: "dataMask", bands: 1 }
@@ -60,15 +64,18 @@ function setup() {
   };
 }
 function evaluatePixel(s) {
+  const zero = new Array(1).fill(0);
+  if (s.dataMask === 0) return { value: zero, dataMask: zero };
   const num = (s.B11 + s.B04) - (s.B08 + s.B02);
-  const den = (s.B11 + s.B04) + (s.B08 + s.B02) + 1e-6;
-  return { value: [num / den], dataMask: [s.dataMask] };
+  const den = (s.B11 + s.B04) + (s.B08 + s.B02);
+  const val = den === 0 ? 0 : num / den;
+  return { value: [Number.isFinite(val) ? val : 0], dataMask: [s.dataMask] };
 }`,
 
   NDWI: `//VERSION=3
 function setup() {
   return {
-    input: ["B03", "B08", "dataMask"],
+    input: [{ bands: ["B03", "B08", "dataMask"] }],
     output: [
       { id: "value", bands: 1, sampleType: "FLOAT32" },
       { id: "dataMask", bands: 1 }
@@ -76,13 +83,16 @@ function setup() {
   };
 }
 function evaluatePixel(s) {
-  return { value: [(s.B03 - s.B08) / (s.B03 + s.B08)], dataMask: [s.dataMask] };
+  const zero = new Array(1).fill(0);
+  if (s.dataMask === 0) return { value: zero, dataMask: zero };
+  const den = s.B03 + s.B08;
+  const val = den === 0 ? 0 : (s.B03 - s.B08) / den;
+  return { value: [Number.isFinite(val) ? val : 0], dataMask: [s.dataMask] };
 }`,
 };
 
 const SUPPORTED = Object.keys(EVALSCRIPTS);
 
-// --- Token cache ---
 let cachedToken: { value: string; expiresAt: number } | null = null;
 
 async function getAccessToken(forceRefresh = false): Promise<string> {
@@ -113,7 +123,6 @@ async function getAccessToken(forceRefresh = false): Promise<string> {
   return cachedToken.value;
 }
 
-// --- Series cache (in-memory, TTL 10 min) ---
 interface SeriesPoint {
   from: string;
   to: string;
@@ -123,32 +132,59 @@ interface SeriesPoint {
   stDev: number;
 }
 
+const STATS_CACHE_DIR = path.join(process.cwd(), ".satellite-cache", "stats");
 const seriesCache = new Map<
   string,
   { data: SeriesPoint[]; expiresAt: number }
 >();
-const SERIES_TTL_MS = 10 * 60 * 1000;
+const SERIES_TTL_MS = 5 * 24 * 60 * 60 * 1000;
 const SERIES_MAX_SIZE = 200;
 
-function cacheGet(key: string): SeriesPoint[] | null {
-  const entry = seriesCache.get(key);
-  if (!entry) return null;
-  if (Date.now() >= entry.expiresAt) {
-    seriesCache.delete(key);
-    return null;
+async function cacheGet(key: string): Promise<SeriesPoint[] | null> {
+  const memEntry = seriesCache.get(key);
+  if (memEntry && Date.now() < memEntry.expiresAt) {
+    return memEntry.data;
   }
-  return entry.data;
+
+  try {
+    const hash = crypto.createHash("sha256").update(key).digest("hex");
+    const filePath = path.join(STATS_CACHE_DIR, `${hash}.json`);
+    const raw = await fs.readFile(filePath, "utf-8");
+    const parsed = JSON.parse(raw) as {
+      data: SeriesPoint[];
+      expiresAt: number;
+    };
+
+    if (Date.now() < parsed.expiresAt) {
+      seriesCache.set(key, parsed);
+      return parsed.data;
+    }
+  } catch {
+    // No existe en disco aún
+  }
+
+  return null;
 }
 
-function cacheSet(key: string, data: SeriesPoint[]): void {
+async function cacheSet(key: string, data: SeriesPoint[]): Promise<void> {
+  const entry = { data, expiresAt: Date.now() + SERIES_TTL_MS };
+
   if (seriesCache.size >= SERIES_MAX_SIZE) {
     const oldest = seriesCache.keys().next().value;
     if (oldest) seriesCache.delete(oldest);
   }
-  seriesCache.set(key, { data, expiresAt: Date.now() + SERIES_TTL_MS });
+  seriesCache.set(key, entry);
+
+  try {
+    const hash = crypto.createHash("sha256").update(key).digest("hex");
+    const filePath = path.join(STATS_CACHE_DIR, `${hash}.json`);
+    await fs.mkdir(STATS_CACHE_DIR, { recursive: true });
+    await fs.writeFile(filePath, JSON.stringify(entry), "utf-8");
+  } catch (err) {
+    console.warn("[satellite-stats] No se pudo escribir caché en disco:", err);
+  }
 }
 
-// --- fetch con retry + timeout ---
 async function fetchWithRetry(
   url: string,
   init: RequestInit,
@@ -161,9 +197,7 @@ async function fetchWithRetry(
     try {
       const res = await fetch(url, { ...init, signal: controller.signal });
       clearTimeout(timer);
-      // 2xx o 4xx → no reintentar (el cliente decide)
       if (res.ok || res.status < 500) return res;
-      // 5xx → reintentar
       lastErr = new Error(
         `HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`,
       );
@@ -171,7 +205,6 @@ async function fetchWithRetry(
       clearTimeout(timer);
       lastErr = e;
     }
-    // backoff: 1s, 2s, ...
     if (i < attempts - 1) {
       await new Promise((r) => setTimeout(r, 1000 * (i + 1)));
     }
@@ -180,6 +213,7 @@ async function fetchWithRetry(
 }
 
 async function fetchIndexSeries(
+  geometry: unknown,
   index: string,
   from: string,
   to: string,
@@ -189,8 +223,8 @@ async function fetchIndexSeries(
   const requestBody = {
     input: {
       bounds: {
-        geometry: getFincaBoundary().geometry,
-        properties: { crs: "http://www.opengis.net/def/crs/OGC/1.3/CRS84" },
+        geometry,
+        properties: { crs: CRS_URI },
       },
       data: [
         {
@@ -201,10 +235,10 @@ async function fetchIndexSeries(
     },
     aggregation: {
       timeRange: { from, to },
-      aggregationInterval: { of: "P5D" },
+      aggregationInterval: { of: "P10D" },
       evalscript,
-      resx: 0.0001134,
-      resy: 0.0000898,
+      width: 64,
+      height: 64,
     },
     calculations: {
       default: { statistics: { mean: {}, min: {}, max: {}, stDev: {} } },
@@ -224,7 +258,6 @@ async function fetchIndexSeries(
   let token = await getAccessToken();
   let res = await doFetch(token);
 
-  // Si Sentinel Hub dice 401 → refrescamos token y reintentamos una vez
   if (res.status === 401) {
     token = await getAccessToken(true);
     res = await doFetch(token);
@@ -254,6 +287,11 @@ async function fetchIndexSeries(
 }
 
 export async function POST(req: NextRequest) {
+  const userId = await getCurrentUserId();
+  if (!userId) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   if (!CLIENT_ID || !CLIENT_SECRET) {
     return NextResponse.json(
       { error: "Faltan COPERNICUS_CLIENT_ID / COPERNICUS_CLIENT_SECRET" },
@@ -261,14 +299,14 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let body: { from?: string; to?: string; index?: string };
+  let body: { from?: string; to?: string; index?: string; refresh?: boolean };
   try {
     body = await req.json();
   } catch {
     return NextResponse.json({ error: "Body JSON inválido" }, { status: 400 });
   }
 
-  const { from, to, index = "NDVI" } = body;
+  const { from, to, index = "NDVI", refresh = false } = body;
 
   if (!from || !to) {
     return NextResponse.json(
@@ -286,19 +324,44 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const cacheKey = `${index}|${from}|${to}`;
-  const cached = cacheGet(cacheKey);
-  if (cached) {
-    return NextResponse.json({ index, series: cached, cached: true });
+  const farm = await getFarmByUserId(userId);
+  const boundary = farm?.boundaryGeoJson as any;
+  const geometry = boundary?.type === "Feature" ? boundary.geometry : boundary;
+
+  if (!geometry) {
+    return NextResponse.json(
+      { index, series: [], unconfigured: true },
+      { headers: { "Cache-Control": "private, no-store" } },
+    );
+  }
+
+  const cacheKey = `${userId}|${index}|${from}|${to}`;
+  if (!refresh) {
+    const cached = await cacheGet(cacheKey);
+    if (cached) {
+      return NextResponse.json(
+        { index, series: cached, cached: true },
+        { headers: { "Cache-Control": "private, no-store" } },
+      );
+    }
+  }
+
+  if (process.env.SATELLITE_OFFLINE_ONLY === "true") {
+    return NextResponse.json(
+      { index, series: [], offlineLocked: true },
+      { headers: { "Cache-Control": "private, no-store" } },
+    );
   }
 
   try {
-    const series = await fetchIndexSeries(index, from, to);
-    cacheSet(cacheKey, series);
-    return NextResponse.json({ index, series });
+    const series = await fetchIndexSeries(geometry, index, from, to);
+    await cacheSet(cacheKey, series);
+    return NextResponse.json(
+      { index, series },
+      { headers: { "Cache-Control": "private, no-store" } },
+    );
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
-    console.error(`[satellite-stats] ${cacheKey} →`, message);
     return NextResponse.json(
       { error: "Statistical API error", detail: message },
       { status: 502 },

@@ -1,75 +1,89 @@
 // apps/web/components/features/dashboard/components/MapControls.tsx
 "use client";
 
-import { useEffect } from "react";
-import { useMap } from "react-leaflet";
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
+import { LngLatBoundsTuple } from "@/hooks/useSatelliteData";
+import { useState } from "react";
+import { NavigationControl, ScaleControl, useMap } from "react-map-gl/maplibre";
 
 interface MapControlsProps {
-  fincaBounds?: L.LatLngBounds;
-  fincaCenter: L.LatLngTuple;
+  fincaBounds?: LngLatBoundsTuple;
+  fincaCenter: [number, number]; // [lat, lng] tal como viene de useSatelliteData
+  cursorCoords: { lat: number; lng: number } | null;
 }
 
-export function MapControls({ fincaBounds, fincaCenter }: MapControlsProps) {
-  const map = useMap();
+export function MapControls({
+  fincaBounds,
+  fincaCenter,
+  cursorCoords,
+}: MapControlsProps) {
+  const { current: map } = useMap();
+  const [is3D, setIs3D] = useState(true);
 
-  useEffect(() => {
-    const scale = L.control.scale({
-      position: "bottomleft",
-      imperial: false,
-      metric: true,
+  const handleCenterFinca = () => {
+    if (!map) return;
+    if (fincaBounds) {
+      map.fitBounds(fincaBounds, {
+        padding: 40,
+        pitch: is3D ? 50 : 0,
+        duration: 1000,
+      });
+    } else {
+      // Convertimos [lat, lng] -> [lng, lat] para MapLibre
+      map.flyTo({
+        center: [fincaCenter[1], fincaCenter[0]],
+        zoom: 17,
+        pitch: is3D ? 50 : 0,
+        duration: 1000,
+      });
+    }
+  };
+
+  const togglePitch = () => {
+    if (!map) return;
+    const next3D = !is3D;
+    setIs3D(next3D);
+    map.easeTo({
+      pitch: next3D ? 50 : 0,
+      bearing: next3D ? -15 : 0,
+      duration: 700,
     });
-    scale.addTo(map);
+  };
 
-    const HomeControl = L.Control.extend({
-      options: { position: "topright" },
-      onAdd() {
-        const btn = L.DomUtil.create("button", "leaflet-bar");
-        btn.innerHTML = "🏠";
-        btn.title = "Centrar en la finca";
-        btn.style.cssText =
-          "width:34px;height:34px;font-size:18px;background:#fff;border:2px solid rgba(0,0,0,0.2);border-radius:4px;cursor:pointer;";
-        L.DomEvent.on(btn, "click", (e) => {
-          L.DomEvent.stop(e);
-          if (fincaBounds && fincaBounds.isValid()) {
-            map.fitBounds(fincaBounds, { padding: [24, 24] });
-          } else {
-            map.setView(fincaCenter, 18);
-          }
-        });
-        return btn;
-      },
-    });
-    const homeControl = new HomeControl();
-    homeControl.addTo(map);
+  return (
+    <>
+      {/* Controles estándar de zoom y brújula 3D */}
+      <NavigationControl position="top-left" visualizePitch />
 
-    const CoordsControl = L.Control.extend({
-      options: { position: "bottomright" },
-      onAdd() {
-        const div = L.DomUtil.create("div");
-        div.style.cssText =
-          "background:rgba(255,255,255,0.9);padding:4px 8px;border-radius:4px;font-family:monospace;font-size:12px;color:#222;";
-        div.textContent = "—, —";
-        return div;
-      },
-    });
-    const coordsControl = new CoordsControl();
-    coordsControl.addTo(map);
-    const coordsDiv = (coordsControl as any)._container as HTMLDivElement;
+      {/* Escala métrica abajo a la izquierda */}
+      <ScaleControl position="bottom-left" unit="metric" />
 
-    const onMove = (e: L.LeafletMouseEvent) => {
-      coordsDiv.textContent = `${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`;
-    };
-    map.on("mousemove", onMove);
+      {/* Botones personalizados arriba a la derecha */}
+      <div className="absolute top-3 right-3 z-10 flex flex-col gap-2">
+        <button
+          type="button"
+          onClick={handleCenterFinca}
+          title="Centrar en la finca"
+          className="w-9 h-9 flex items-center justify-center text-lg bg-white/95 hover:bg-white border border-black/20 rounded shadow cursor-pointer transition"
+        >
+          🏠
+        </button>
 
-    return () => {
-      map.off("mousemove", onMove);
-      scale.remove();
-      homeControl.remove();
-      coordsControl.remove();
-    };
-  }, [map, fincaBounds, fincaCenter]);
+        <button
+          type="button"
+          onClick={togglePitch}
+          title={is3D ? "Cambiar a vista cenital 2D" : "Cambiar a relieve 3D"}
+          className="w-9 h-9 flex items-center justify-center text-xs font-bold text-gray-800 bg-white/95 hover:bg-white border border-black/20 rounded shadow cursor-pointer transition"
+        >
+          {is3D ? "2D" : "3D"}
+        </button>
+      </div>
 
-  return null;
+      {/* Coordenadas en tiempo real (ajustado ligeramente para no pisar LayerLegend) */}
+      <div className="absolute bottom-3 left-32 z-10 bg-white/90 backdrop-blur-sm px-2.5 py-1 rounded shadow font-mono text-xs text-gray-800 border border-black/10 pointer-events-none">
+        {cursorCoords
+          ? `${cursorCoords.lat.toFixed(5)}, ${cursorCoords.lng.toFixed(5)}`
+          : "—, —"}
+      </div>
+    </>
+  );
 }
