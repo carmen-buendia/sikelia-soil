@@ -1,28 +1,28 @@
+// apps/web/proxy.ts
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { COOKIE_NAME } from "@/lib/auth/session";
+import { COOKIE_NAME, verifySession } from "@/lib/auth/session";
 
-export default function proxy(request: NextRequest) {
+export default async function proxy(request: NextRequest) {
   const token = request.cookies.get(COOKIE_NAME)?.value;
+  const session = token ? await verifySession(token) : null;
   const { pathname } = request.nextUrl;
 
   if (pathname === "/") {
-    if (token) {
+    if (session) {
       return NextResponse.redirect(new URL("/dashboard", request.url));
     }
     return NextResponse.next();
   }
 
-  // Allow public auth routes to prevent redirect loops
   if (pathname.startsWith("/login") || pathname.startsWith("/register")) {
-    if (token) {
+    if (session) {
       return NextResponse.redirect(new URL("/dashboard", request.url));
     }
     return NextResponse.next();
   }
 
-  // Redirect unauthenticated users trying to access private routes
-  if (!token) {
+  if (!session) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
@@ -31,11 +31,6 @@ export default function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    /*
-     * Protected all routes EXCEPT:
-     * - api, _next, favicon, images, and static files
-     * - login, register, about, manifesto
-     */
     "/((?!api|_next/static|_next/image|favicon.ico|login|register|about|manifesto|.*\\.(?:svg|png|jpg|jpeg|gif|webp|wasm)$).*)",
   ],
 };

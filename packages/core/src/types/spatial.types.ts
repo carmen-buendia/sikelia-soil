@@ -21,7 +21,6 @@ import type { Layer, SuccessionStage } from "./species.types";
 
 /**
  * A [longitude, latitude] pair in WGS84 (EPSG:4326).
- * GeoJSON order — NOT Leaflet order. Convert at the boundary.
  */
 export type LonLat = [number, number];
 

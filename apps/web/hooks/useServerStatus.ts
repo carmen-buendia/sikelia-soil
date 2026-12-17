@@ -1,26 +1,39 @@
+// apps/web/hooks/useServerStatus.ts
 "use client";
 
 import { useEffect, useState } from "react";
 
-export type ServerStatusValue = "checking" | "online" | "offline";
+export type ConnectionStatus = "checking" | "online" | "offline";
 
-const SENSORS_ENDPOINT = "https://sikelia-soil-backend.onrender.com/api/zones";
-const TIMEOUT_MS = 8000;
+export interface SystemStatus {
+  sensors: ConnectionStatus;
+  satellite: ConnectionStatus;
+}
 
-/**
- * Comprueba si el backend de sensores responde.
- * Vive en el Navbar para que el estado se vea en todas las páginas.
- */
-export function useServerStatus(): ServerStatusValue {
-  const [status, setStatus] = useState<ServerStatusValue>("checking");
+const SENSORS_ENDPOINT = process.env.NEXT_PUBLIC_SENSORS_URL;
+const TIMEOUT_MS = 5000;
 
+// Caché de sesión para no repetir la comprobación al navegar entre páginas
+let cachedSatelliteStatus: ConnectionStatus | null = null;
+
+export function useServerStatus(): SystemStatus {
+  const [sensors, setSensors] = useState<ConnectionStatus>(
+    SENSORS_ENDPOINT ? "checking" : "offline",
+  );
+  const [satellite, setSatellite] = useState<ConnectionStatus>(
+    cachedSatelliteStatus ?? "checking",
+  );
+
+  // 1. Comprueba sensores solo si hay un nodo local configurado
   useEffect(() => {
+    if (!SENSORS_ENDPOINT) return;
+
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
     fetch(SENSORS_ENDPOINT, { signal: controller.signal })
-      .then((response) => setStatus(response.ok ? "online" : "offline"))
-      .catch(() => setStatus("offline"))
+      .then((res) => setSensors(res.ok ? "online" : "offline"))
+      .catch(() => setSensors("offline"))
       .finally(() => clearTimeout(timeoutId));
 
     return () => {
@@ -29,5 +42,21 @@ export function useServerStatus(): ServerStatusValue {
     };
   }, []);
 
-  return status;
+  // 2. Comprueba que la configuración satelital local esté lista (0 PU gastados)
+  useEffect(() => {
+    if (cachedSatelliteStatus) return;
+
+    fetch("/api/farm/boundary")
+      .then((res) => {
+        const next: ConnectionStatus = res.ok ? "online" : "offline";
+        cachedSatelliteStatus = next;
+        setSatellite(next);
+      })
+      .catch(() => {
+        cachedSatelliteStatus = "offline";
+        setSatellite("offline");
+      });
+  }, []);
+
+  return { sensors, satellite };
 }
