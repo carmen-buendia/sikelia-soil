@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
 import crypto from "crypto";
+import os from "os";
 import { getCurrentUserId } from "@/lib/auth/getCurrentUser";
 import { getFarmByUserId } from "@sikelia-soil/db";
 
@@ -15,6 +16,12 @@ const OGC_HOST = ["www", "opengis", "net"].join(".");
 const TOKEN_URL = `https://${IDENTITY_HOST}/auth/realms/CDSE/protocol/openid-connect/token`;
 const STATS_URL = `https://${SH_HOST}/api/v1/statistics`;
 const CRS_URI = `http://${OGC_HOST}/def/crs/OGC/1.3/CRS84`;
+
+const BASE_CACHE_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), "sikelia-satellite-cache")
+  : path.join(process.cwd(), ".satellite-cache");
+
+const STATS_CACHE_DIR = path.join(BASE_CACHE_DIR, "stats");
 
 const EVALSCRIPTS: Record<string, string> = {
   NDVI: `//VERSION=3
@@ -132,7 +139,6 @@ interface SeriesPoint {
   stDev: number;
 }
 
-const STATS_CACHE_DIR = path.join(process.cwd(), ".satellite-cache", "stats");
 const seriesCache = new Map<
   string,
   { data: SeriesPoint[]; expiresAt: number }
@@ -352,7 +358,6 @@ export async function POST(req: NextRequest) {
       { headers: { "Cache-Control": "private, no-store" } },
     );
   }
-
   try {
     const series = await fetchIndexSeries(geometry, index, from, to);
     await cacheSet(cacheKey, series);
