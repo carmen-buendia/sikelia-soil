@@ -2,10 +2,10 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { verifySession, COOKIE_NAME } from "@/lib/auth/session";
-import { getUserById } from "@sikelia-soil/db";
 import { Navbar } from "@/components/layout/Navbar";
 import { AppFooter } from "@/components/layout/AppFooter";
 import { CropSystemsProvider } from "@/components/features/crops/CropSystemsProvider";
+import { getCurrentUser } from "@/lib/auth/getCurrentUser";
 
 export const runtime = "nodejs";
 
@@ -19,7 +19,7 @@ export default async function AppLayout({
 
   if (!session) redirect("/login");
 
-  const user = await getUserById(session.userId);
+  const user = await getCurrentUser();
   if (!user) redirect("/login");
 
   return (

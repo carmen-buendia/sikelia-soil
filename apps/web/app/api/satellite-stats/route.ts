@@ -1,13 +1,18 @@
+// apps/web/app/api/satellite-stats/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
 import crypto from "crypto";
 import os from "os";
-import { getCurrentUserId } from "@/lib/auth/getCurrentUser";
+import { getCurrentUser } from "@/lib/auth/getCurrentUser";
 import { getFarmByUserId } from "@sikelia-soil/db";
+import { resolveCopernicusCreds } from "@/lib/copernicus/credentials";
+import { rateLimit } from "../rateLimit";
 
-const CLIENT_ID = process.env.COPERNICUS_CLIENT_ID;
-const CLIENT_SECRET = process.env.COPERNICUS_CLIENT_SECRET;
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const isProd = process.env.NODE_ENV === "production";
 
 const IDENTITY_HOST = ["identity", "dataspace", "copernicus", "eu"].join(".");
 const SH_HOST = ["sh", "dataspace", "copernicus", "eu"].join(".");
@@ -17,103 +22,131 @@ const TOKEN_URL = `https://${IDENTITY_HOST}/auth/realms/CDSE/protocol/openid-con
 const STATS_URL = `https://${SH_HOST}/api/v1/statistics`;
 const CRS_URI = `http://${OGC_HOST}/def/crs/OGC/1.3/CRS84`;
 
+const MAX_RANGE_DAYS = 730;
+
 const BASE_CACHE_DIR = process.env.VERCEL
   ? path.join(os.tmpdir(), "sikelia-satellite-cache")
   : path.join(process.cwd(), ".satellite-cache");
-
 const STATS_CACHE_DIR = path.join(BASE_CACHE_DIR, "stats");
 
-const EVALSCRIPTS: Record<string, string> = {
-  NDVI: `//VERSION=3
+// ---------------------------------------------------------------------------
+// Evalscript multi-output — TODOS los índices en una sola pasada.
+// ---------------------------------------------------------------------------
+const MULTI_EVALSCRIPT = `//VERSION=3
 function setup() {
   return {
-    input: [{ bands: ["B04", "B08", "dataMask"] }],
+    input: [{ bands: ["B02", "B03", "B04", "B05", "B08", "B11", "dataMask"] }],
     output: [
-      { id: "value", bands: 1, sampleType: "FLOAT32" },
+      { id: "ndvi", bands: 1, sampleType: "FLOAT32" },
+      { id: "ndvi_green", bands: 1, sampleType: "FLOAT32" },
+      { id: "ndmi", bands: 1, sampleType: "FLOAT32" },
+      { id: "bsi", bands: 1, sampleType: "FLOAT32" },
+      { id: "ndwi", bands: 1, sampleType: "FLOAT32" },
+      { id: "red_edge_ndvi", bands: 1, sampleType: "FLOAT32" },
+      { id: "re_ndwi", bands: 1, sampleType: "FLOAT32" },
+      { id: "ndi45", bands: 1, sampleType: "FLOAT32" },
       { id: "dataMask", bands: 1 }
     ]
   };
 }
-function evaluatePixel(s) {
-  const zero = new Array(1).fill(0);
-  if (s.dataMask === 0) return { value: zero, dataMask: zero };
-  const den = s.B08 + s.B04;
-  const val = den === 0 ? 0 : (s.B08 - s.B04) / den;
-  return { value: [Number.isFinite(val) ? val : 0], dataMask: [s.dataMask] };
-}`,
 
-  NDMI: `//VERSION=3
-function setup() {
-  return {
-    input: [{ bands: ["B08", "B11", "dataMask"] }],
-    output: [
-      { id: "value", bands: 1, sampleType: "FLOAT32" },
-      { id: "dataMask", bands: 1 }
-    ]
-  };
-}
 function evaluatePixel(s) {
-  const zero = new Array(1).fill(0);
-  if (s.dataMask === 0) return { value: zero, dataMask: zero };
-  const den = s.B08 + s.B11;
-  const val = den === 0 ? 0 : (s.B08 - s.B11) / den;
-  return { value: [Number.isFinite(val) ? val : 0], dataMask: [s.dataMask] };
-}`,
+  const zero = [0];
+  if (s.dataMask === 0) {
+    return {
+      ndvi: zero,
+      ndvi_green: zero,
+      ndmi: zero,
+      bsi: zero,
+      ndwi: zero,
+      red_edge_ndvi: zero,
+      re_ndwi: zero,
+      ndi45: zero,
+      dataMask: zero
+    };
+  }
 
-  BSI: `//VERSION=3
-function setup() {
-  return {
-    input: [{ bands: ["B02", "B04", "B08", "B11", "dataMask"] }],
-    output: [
-      { id: "value", bands: 1, sampleType: "FLOAT32" },
-      { id: "dataMask", bands: 1 }
-    ]
-  };
-}
-function evaluatePixel(s) {
-  const zero = new Array(1).fill(0);
-  if (s.dataMask === 0) return { value: zero, dataMask: zero };
-  const num = (s.B11 + s.B04) - (s.B08 + s.B02);
-  const den = (s.B11 + s.B04) + (s.B08 + s.B02);
-  const val = den === 0 ? 0 : num / den;
-  return { value: [Number.isFinite(val) ? val : 0], dataMask: [s.dataMask] };
-}`,
+  // Fórmulas: comprueba cada una con tu layerConfig
+  const ndviDen = s.B08 + s.B04;
+  const ndvi = ndviDen === 0 ? 0 : (s.B08 - s.B04) / ndviDen;
 
-  NDWI: `//VERSION=3
-function setup() {
+  const gndviDen = s.B08 + s.B03;
+  const ndvi_green = gndviDen === 0 ? 0 : (s.B08 - s.B03) / gndviDen;
+
+  const ndmiDen = s.B08 + s.B11;
+  const ndmi = ndmiDen === 0 ? 0 : (s.B08 - s.B11) / ndmiDen;
+
+  const bsiDen = (s.B11 + s.B04) + (s.B08 + s.B02);
+  const bsi = bsiDen === 0 ? 0 : ((s.B11 + s.B04) - (s.B08 + s.B02)) / bsiDen;
+
+  const ndwiDen = s.B03 + s.B08;
+  const ndwi = ndwiDen === 0 ? 0 : (s.B03 - s.B08) / ndwiDen;
+
+  const ndreDen = s.B08 + s.B05;
+  const red_edge_ndvi = ndreDen === 0 ? 0 : (s.B08 - s.B05) / ndreDen;
+
+  const reNdwiDen = s.B05 + s.B08;
+  const re_ndwi = reNdwiDen === 0 ? 0 : (s.B05 - s.B08) / reNdwiDen;
+
+  const ndi45Den = s.B05 + s.B04;
+  const ndi45 = ndi45Den === 0 ? 0 : (s.B05 - s.B04) / ndi45Den;
+
   return {
-    input: [{ bands: ["B03", "B08", "dataMask"] }],
-    output: [
-      { id: "value", bands: 1, sampleType: "FLOAT32" },
-      { id: "dataMask", bands: 1 }
-    ]
+    ndvi: [Number.isFinite(ndvi) ? ndvi : 0],
+    ndvi_green: [Number.isFinite(ndvi_green) ? ndvi_green : 0],
+    ndmi: [Number.isFinite(ndmi) ? ndmi : 0],
+    bsi: [Number.isFinite(bsi) ? bsi : 0],
+    ndwi: [Number.isFinite(ndwi) ? ndwi : 0],
+    red_edge_ndvi: [Number.isFinite(red_edge_ndvi) ? red_edge_ndvi : 0],
+    re_ndwi: [Number.isFinite(re_ndwi) ? re_ndwi : 0],
+    ndi45: [Number.isFinite(ndi45) ? ndi45 : 0],
+    dataMask: [s.dataMask]
   };
-}
-function evaluatePixel(s) {
-  const zero = new Array(1).fill(0);
-  if (s.dataMask === 0) return { value: zero, dataMask: zero };
-  const den = s.B03 + s.B08;
-  const val = den === 0 ? 0 : (s.B03 - s.B08) / den;
-  return { value: [Number.isFinite(val) ? val : 0], dataMask: [s.dataMask] };
-}`,
+}`;
+
+type Index =
+  | "NDVI"
+  | "NDVI_GREEN"
+  | "NDMI"
+  | "BSI"
+  | "NDWI"
+  | "RED_EDGE_NDVI"
+  | "RE_NDWI"
+  | "NDI45";
+
+const OUTPUT_ID: Record<Index, string> = {
+  NDVI: "ndvi",
+  NDVI_GREEN: "ndvi_green",
+  NDMI: "ndmi",
+  BSI: "bsi",
+  NDWI: "ndwi",
+  RED_EDGE_NDVI: "red_edge_ndvi",
+  RE_NDWI: "re_ndwi",
+  NDI45: "ndi45",
 };
+const ALL_INDICES = Object.keys(OUTPUT_ID) as Index[];
 
-const SUPPORTED = Object.keys(EVALSCRIPTS);
+// ---------------------------------------------------------------------------
+// Token cache por clientId (BYOK)
+// ---------------------------------------------------------------------------
+const tokensByClientId = new Map<
+  string,
+  { value: string; expiresAt: number }
+>();
 
-let cachedToken: { value: string; expiresAt: number } | null = null;
-
-async function getAccessToken(forceRefresh = false): Promise<string> {
-  if (
-    !forceRefresh &&
-    cachedToken &&
-    Date.now() < cachedToken.expiresAt - 60_000
-  ) {
-    return cachedToken.value;
+async function getAccessToken(
+  clientId: string,
+  clientSecret: string,
+  forceRefresh = false,
+): Promise<string> {
+  const cached = tokensByClientId.get(clientId);
+  if (!forceRefresh && cached && Date.now() < cached.expiresAt - 60_000) {
+    return cached.value;
   }
   const body = new URLSearchParams({
     grant_type: "client_credentials",
-    client_id: CLIENT_ID!,
-    client_secret: CLIENT_SECRET!,
+    client_id: clientId,
+    client_secret: clientSecret,
   });
   const res = await fetch(TOKEN_URL, {
     method: "POST",
@@ -123,13 +156,17 @@ async function getAccessToken(forceRefresh = false): Promise<string> {
   if (!res.ok)
     throw new Error(`OAuth error ${res.status}: ${await res.text()}`);
   const data = await res.json();
-  cachedToken = {
-    value: data.access_token,
+  const entry = {
+    value: data.access_token as string,
     expiresAt: Date.now() + (data.expires_in ?? 600) * 1000,
   };
-  return cachedToken.value;
+  tokensByClientId.set(clientId, entry);
+  return entry.value;
 }
 
+// ---------------------------------------------------------------------------
+// Series cache (memoria + disco)
+// ---------------------------------------------------------------------------
 interface SeriesPoint {
   from: string;
   to: string;
@@ -138,56 +175,45 @@ interface SeriesPoint {
   max: number;
   stDev: number;
 }
+type MultiSeries = Record<Index, SeriesPoint[]>;
 
-const seriesCache = new Map<
-  string,
-  { data: SeriesPoint[]; expiresAt: number }
->();
+const seriesCache = new Map<string, { data: MultiSeries; expiresAt: number }>();
 const SERIES_TTL_MS = 5 * 24 * 60 * 60 * 1000;
 const SERIES_MAX_SIZE = 200;
 
-async function cacheGet(key: string): Promise<SeriesPoint[] | null> {
+async function cacheGet(key: string): Promise<MultiSeries | null> {
   const memEntry = seriesCache.get(key);
-  if (memEntry && Date.now() < memEntry.expiresAt) {
-    return memEntry.data;
-  }
+  if (memEntry && Date.now() < memEntry.expiresAt) return memEntry.data;
 
   try {
     const hash = crypto.createHash("sha256").update(key).digest("hex");
     const filePath = path.join(STATS_CACHE_DIR, `${hash}.json`);
     const raw = await fs.readFile(filePath, "utf-8");
-    const parsed = JSON.parse(raw) as {
-      data: SeriesPoint[];
-      expiresAt: number;
-    };
-
+    const parsed = JSON.parse(raw) as { data: MultiSeries; expiresAt: number };
     if (Date.now() < parsed.expiresAt) {
       seriesCache.set(key, parsed);
       return parsed.data;
     }
   } catch {
-    // No existe en disco aún
+    // miss
   }
-
   return null;
 }
 
-async function cacheSet(key: string, data: SeriesPoint[]): Promise<void> {
+async function cacheSet(key: string, data: MultiSeries): Promise<void> {
   const entry = { data, expiresAt: Date.now() + SERIES_TTL_MS };
-
   if (seriesCache.size >= SERIES_MAX_SIZE) {
     const oldest = seriesCache.keys().next().value;
     if (oldest) seriesCache.delete(oldest);
   }
   seriesCache.set(key, entry);
-
   try {
     const hash = crypto.createHash("sha256").update(key).digest("hex");
     const filePath = path.join(STATS_CACHE_DIR, `${hash}.json`);
     await fs.mkdir(STATS_CACHE_DIR, { recursive: true });
     await fs.writeFile(filePath, JSON.stringify(entry), "utf-8");
   } catch (err) {
-    console.warn("[satellite-stats] No se pudo escribir caché en disco:", err);
+    console.warn("[satellite-stats] cache write failed:", err);
   }
 }
 
@@ -218,20 +244,17 @@ async function fetchWithRetry(
   throw lastErr instanceof Error ? lastErr : new Error(String(lastErr));
 }
 
-async function fetchIndexSeries(
+async function fetchMultiSeries(
   geometry: unknown,
-  index: string,
+  indices: Index[],
   from: string,
   to: string,
-): Promise<SeriesPoint[]> {
-  const evalscript = EVALSCRIPTS[index];
-
+  clientId: string,
+  clientSecret: string,
+): Promise<MultiSeries> {
   const requestBody = {
     input: {
-      bounds: {
-        geometry,
-        properties: { crs: CRS_URI },
-      },
+      bounds: { geometry, properties: { crs: CRS_URI } },
       data: [
         {
           type: "sentinel-2-l2a",
@@ -242,7 +265,7 @@ async function fetchIndexSeries(
     aggregation: {
       timeRange: { from, to },
       aggregationInterval: { of: "P10D" },
-      evalscript,
+      evalscript: MULTI_EVALSCRIPT,
       width: 64,
       height: 64,
     },
@@ -261,114 +284,215 @@ async function fetchIndexSeries(
       body: JSON.stringify(requestBody),
     });
 
-  let token = await getAccessToken();
+  let token = await getAccessToken(clientId, clientSecret);
   let res = await doFetch(token);
-
   if (res.status === 401) {
-    token = await getAccessToken(true);
+    token = await getAccessToken(clientId, clientSecret, true);
     res = await doFetch(token);
   }
-
   if (!res.ok) {
     const body = await res.text();
-    throw new Error(`[${index}] ${res.status}: ${body.slice(0, 500)}`);
+    throw new Error(`[multi] ${res.status}: ${body.slice(0, 500)}`);
   }
 
   const json = await res.json();
+  const out: MultiSeries = {
+    NDVI: [],
+    NDVI_GREEN: [],
+    NDMI: [],
+    BSI: [],
+    NDWI: [],
+    RED_EDGE_NDVI: [],
+    RE_NDWI: [],
+    NDI45: [],
+  };
 
-  return (json.data ?? [])
-    .map((d: any): SeriesPoint | null => {
-      const stats = d.outputs?.value?.bands?.B0?.stats;
-      if (!stats || stats.mean == null) return null;
-      return {
-        from: d.interval?.from,
-        to: d.interval?.to,
-        mean: stats.mean,
-        min: stats.min,
-        max: stats.max,
-        stDev: stats.stDev,
-      };
-    })
-    .filter((p: SeriesPoint | null): p is SeriesPoint => p != null);
+  for (const d of json.data ?? []) {
+    for (const idx of indices) {
+      const outputId = OUTPUT_ID[idx];
+      const stats = d.outputs?.[outputId]?.bands?.B0?.stats;
+      if (stats && stats.mean != null) {
+        out[idx].push({
+          from: d.interval?.from,
+          to: d.interval?.to,
+          mean: stats.mean,
+          min: stats.min,
+          max: stats.max,
+          stDev: stats.stDev,
+        });
+      }
+    }
+  }
+  return out;
+}
+
+function validateDateRange(
+  from: unknown,
+  to: unknown,
+): { from: string; to: string } | { error: string } {
+  if (typeof from !== "string" || typeof to !== "string") {
+    return { error: "`from` and `to` must be ISO 8601 strings" };
+  }
+  const f = new Date(from);
+  const t = new Date(to);
+  if (isNaN(f.getTime()) || isNaN(t.getTime())) {
+    return { error: "Invalid ISO 8601 date" };
+  }
+  if (t <= f) return { error: "`to` must be after `from`" };
+  const days = (t.getTime() - f.getTime()) / (1000 * 60 * 60 * 24);
+  if (days > MAX_RANGE_DAYS) {
+    return { error: `Range exceeds ${MAX_RANGE_DAYS} days` };
+  }
+  if (t > new Date()) return { error: "`to` cannot be in the future" };
+  return { from: f.toISOString(), to: t.toISOString() };
 }
 
 export async function POST(req: NextRequest) {
-  const userId = await getCurrentUserId();
-  if (!userId) {
+  const user = await getCurrentUser();
+  if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (!CLIENT_ID || !CLIENT_SECRET) {
+  const creds = await resolveCopernicusCreds(user.id, user.email);
+  if (!creds) {
     return NextResponse.json(
-      { error: "Faltan COPERNICUS_CLIENT_ID / COPERNICUS_CLIENT_SECRET" },
-      { status: 500 },
+      {
+        error:
+          "Copernicus no configurado. Añade tus credenciales en /configuration/copernicus.",
+      },
+      { status: 412 },
     );
   }
 
-  let body: { from?: string; to?: string; index?: string; refresh?: boolean };
+  const rl = rateLimit({
+    key: `satstats:${user.id}`,
+    max: creds.source === "env" ? 20 : 60,
+    windowMs: 60_000,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests" },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": String(Math.ceil((rl.retryAfterMs ?? 60_000) / 1000)),
+        },
+      },
+    );
+  }
+
+  let body: any;
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: "Body JSON inválido" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  const { from, to, index = "NDVI", refresh = false } = body;
-
-  if (!from || !to) {
+  // Acepta `index` (uno) o `indices` (array). Por defecto: los 3 clásicos.
+  const hasIndices = Array.isArray(body?.indices);
+  const hasIndex = typeof body?.index === "string";
+  if (!hasIndex && !hasIndices) {
     return NextResponse.json(
-      { error: "Faltan los campos `from` y `to` (ISO 8601)" },
+      { error: "Provide either `index` (string) or `indices` (array)" },
       { status: 400 },
     );
   }
 
-  if (!SUPPORTED.includes(index)) {
-    return NextResponse.json(
-      {
-        error: `Índice no soportado: ${index}. Opciones: ${SUPPORTED.join(", ")}`,
-      },
-      { status: 400 },
-    );
+  const indices: Index[] = hasIndices
+    ? (body.indices as Index[])
+    : ([body.index] as Index[]);
+
+  if (indices.length === 0) {
+    return NextResponse.json({ error: "indices required" }, { status: 400 });
+  }
+  for (const idx of indices) {
+    if (!(idx in OUTPUT_ID)) {
+      return NextResponse.json(
+        {
+          error: `Unsupported index: ${idx}. Options: ${ALL_INDICES.join(", ")}`,
+        },
+        { status: 400 },
+      );
+    }
   }
 
-  const farm = await getFarmByUserId(userId);
+  const { from: rawFrom, to: rawTo, refresh = false } = body;
+  const validated = validateDateRange(rawFrom, rawTo);
+  if ("error" in validated) {
+    return NextResponse.json({ error: validated.error }, { status: 400 });
+  }
+
+  const farm = await getFarmByUserId(user.id);
   const boundary = farm?.boundaryGeoJson as any;
   const geometry = boundary?.type === "Feature" ? boundary.geometry : boundary;
 
   if (!geometry) {
     return NextResponse.json(
-      { index, series: [], unconfigured: true },
+      { series: {}, unconfigured: true },
       { headers: { "Cache-Control": "private, no-store" } },
     );
   }
 
-  const cacheKey = `${userId}|${index}|${from}|${to}`;
+  const geomHash = crypto
+    .createHash("sha256")
+    .update(JSON.stringify(geometry))
+    .digest("hex")
+    .slice(0, 16);
+  const sortedIndices = [...indices].sort().join(",");
+  const cacheKey = `${user.id}|${sortedIndices}|${validated.from}|${validated.to}|${geomHash}`;
+
   if (!refresh) {
     const cached = await cacheGet(cacheKey);
     if (cached) {
+      if (hasIndices) {
+        return NextResponse.json(
+          { series: cached, cached: true },
+          { headers: { "Cache-Control": "private, no-store" } },
+        );
+      }
       return NextResponse.json(
-        { index, series: cached, cached: true },
+        { index: indices[0], series: cached[indices[0]], cached: true },
         { headers: { "Cache-Control": "private, no-store" } },
       );
     }
   }
 
-  if (process.env.SATELLITE_OFFLINE_ONLY === "true") {
-    return NextResponse.json(
-      { index, series: [], offlineLocked: true },
-      { headers: { "Cache-Control": "private, no-store" } },
-    );
+  if (!isProd && process.env.SATELLITE_OFFLINE_ONLY === "true") {
+    if (hasIndices) {
+      return NextResponse.json({ series: {}, offlineLocked: true });
+    }
+    return NextResponse.json({
+      index: indices[0],
+      series: [],
+      offlineLocked: true,
+    });
   }
+
   try {
-    const series = await fetchIndexSeries(geometry, index, from, to);
+    const series = await fetchMultiSeries(
+      geometry,
+      indices,
+      validated.from,
+      validated.to,
+      creds.clientId,
+      creds.clientSecret,
+    );
     await cacheSet(cacheKey, series);
+
+    if (hasIndices) {
+      return NextResponse.json(
+        { series },
+        { headers: { "Cache-Control": "private, no-store" } },
+      );
+    }
     return NextResponse.json(
-      { index, series },
+      { index: indices[0], series: series[indices[0]] },
       { headers: { "Cache-Control": "private, no-store" } },
     );
   } catch (e) {
-    const message = e instanceof Error ? e.message : String(e);
+    console.error(`[satellite-stats] ${cacheKey} →`, e);
     return NextResponse.json(
-      { error: "Statistical API error", detail: message },
+      { error: "Statistical API error" },
       { status: 502 },
     );
   }

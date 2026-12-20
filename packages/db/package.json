@@ -17,10 +17,9 @@
   },
   "scripts": {
     "type-check": "tsc --noEmit",
-    "db:generate": "node ./node_modules/drizzle-kit/bin.cjs generate",
-    "db:migrate": "tsx src/migrate.ts",
-    "db:push": "node ./node_modules/drizzle-kit/bin.cjs push",
-    "db:studio": "node ./node_modules/drizzle-kit/bin.cjs studio",
+    "db:generate": "drizzle-kit generate",
+    "db:push": "drizzle-kit push",
+    "db:studio": "drizzle-kit studio",
     "db:seed": "tsx src/seed/index.ts"
   },
   "dependencies": {
@@ -30,6 +29,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.10.1",
+    "dotenv": "^18.0.10",
     "drizzle-kit": "^0.31.10",
     "tsx": "^4.19.2",
     "typescript": "^5.8.2"

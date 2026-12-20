@@ -12,6 +12,8 @@ export async function getUserWithCredentialsByEmail(email: string) {
   const result = await db
     .select({
       id: users.id,
+      email: users.email,
+      name: users.name,
       passwordHash: userCredentials.passwordHash,
       status: users.status,
     })
@@ -71,15 +73,35 @@ export async function createUser(
   return userId;
 }
 
-export async function getUserById(userId: string) {
-  const db = await createDb();
-  const result = await db
-    .select()
-    .from(users)
-    .where(eq(users.id, userId))
-    .limit(1);
+async function executeWithRetry<T>(
+  queryFn: () => Promise<T>,
+  retries = 3,
+  delayMs = 500,
+): Promise<T> {
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      return await queryFn();
+    } catch (error) {
+      if (attempt === retries) throw error;
+      console.warn(
+        `[DB] Query failed on attempt ${attempt}. Retrying in ${delayMs}ms...`,
+      );
+      await new Promise((resolve) => setTimeout(resolve, delayMs * attempt));
+    }
+  }
+  throw new Error("All retry attempts exhausted");
+}
 
-  return result[0];
+export async function getUserById(userId: string) {
+  return executeWithRetry(async () => {
+    const db = await createDb();
+    const result = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+    return result[0];
+  });
 }
 
 // ---------------------------------------------------------------------------

@@ -31,8 +31,11 @@ export async function login(formData: FormData) {
 
   await updateLastLogin(user.id);
 
-  const token = await createSession(user.id);
-
+  const token = await createSession({
+    id: user.id,
+    email: user.email,
+    name: user.name,
+  });
   (await cookies()).set(COOKIE_NAME, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
