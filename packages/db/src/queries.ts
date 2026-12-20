@@ -4,6 +4,7 @@ import { createDb } from "./client";
 import { users, userCredentials, memberships } from "./schema/auth";
 import { farms } from "./schema/farms";
 import { randomUUID } from "crypto";
+import { userCopernicusCredentials } from "./schema/copernicus";
 
 export async function getUserWithCredentialsByEmail(email: string) {
   const db = await createDb();
@@ -167,4 +168,61 @@ export async function upsertFarmBoundary(
   });
 
   return farmId;
+}
+
+// ---------------------------------------------------------------------------
+// User Copernicus credentials (BYOK)
+// ---------------------------------------------------------------------------
+
+export async function getUserCopernicusCreds(userId: string) {
+  const db = await createDb();
+  const result = await db
+    .select()
+    .from(userCopernicusCredentials)
+    .where(eq(userCopernicusCredentials.userId, userId))
+    .limit(1);
+  return result[0] ?? null;
+}
+
+export async function upsertUserCopernicusCreds(
+  userId: string,
+  instanceId: string,
+  clientId: string,
+  clientSecretEnc: string,
+) {
+  const db = await createDb();
+  const now = new Date().toISOString();
+  const existing = await getUserCopernicusCreds(userId);
+
+  if (existing) {
+    await db
+      .update(userCopernicusCredentials)
+      .set({ instanceId, clientId, clientSecretEnc, updatedAt: now })
+      .where(eq(userCopernicusCredentials.userId, userId));
+    return;
+  }
+
+  await db.insert(userCopernicusCredentials).values({
+    userId,
+    instanceId,
+    clientId,
+    clientSecretEnc,
+    createdAt: now,
+    updatedAt: now,
+  });
+}
+
+export async function deleteUserCopernicusCreds(userId: string) {
+  const db = await createDb();
+  await db
+    .delete(userCopernicusCredentials)
+    .where(eq(userCopernicusCredentials.userId, userId));
+}
+
+export async function markCopernicusCredsUsed(userId: string) {
+  const db = await createDb();
+  await db
+    .update(userCopernicusCredentials)
+    .set({ lastUsedAt: new Date().toISOString() })
+    .where(eq(userCopernicusCredentials.userId, userId));
 }
