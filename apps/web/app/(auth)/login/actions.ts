@@ -1,4 +1,3 @@
-// apps/web/app/(auth)/login/actions.ts
 "use server";
 
 import { cookies } from "next/headers";
@@ -8,6 +7,8 @@ import { createSession, COOKIE_NAME } from "@/lib/auth/session";
 import {
   getUserWithCredentialsByEmail,
   updateLastLogin,
+  getUserCopernicusCreds,
+  getFarmByUserId,
 } from "@sikelia-soil/db";
 
 export async function login(formData: FormData) {
@@ -19,7 +20,6 @@ export async function login(formData: FormData) {
   }
 
   const user = await getUserWithCredentialsByEmail(email);
-
   if (!user || user.status !== "active") {
     redirect("/login?error=invalid_credentials");
   }
@@ -36,6 +36,7 @@ export async function login(formData: FormData) {
     email: user.email,
     name: user.name,
   });
+
   (await cookies()).set(COOKIE_NAME, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -44,7 +45,21 @@ export async function login(formData: FormData) {
     maxAge: 60 * 60 * 24 * 7,
   });
 
-  redirect("/dashboard");
+  // Onboarding check: si falta creds o parcela → /onboarding.
+  // Si el check falla (Turso lento), redirigimos a /dashboard: el
+  // OnboardingGuard se encargará de decidir.
+  let hasBoth = true;
+  try {
+    const [creds, farm] = await Promise.all([
+      getUserCopernicusCreds(user.id),
+      getFarmByUserId(user.id),
+    ]);
+    hasBoth = Boolean(creds && farm?.boundaryGeoJson);
+  } catch (e) {
+    console.warn("[login] onboarding check failed:", e);
+  }
+
+  redirect(hasBoth ? "/dashboard" : "/onboarding");
 }
 
 export async function logout() {

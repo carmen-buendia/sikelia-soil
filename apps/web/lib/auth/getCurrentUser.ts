@@ -9,12 +9,16 @@ export interface CurrentUser {
 }
 
 /**
- * Verifica la cookie y devuelve { id, email, name } desde el JWT.
- * NO toca la DB → las APIs de satélite ya no dependen de Turso para auth.
+ * Devuelve el usuario desde el JWT (sin DB).
+ * El JWT ya contiene { userId, email, name } (ver session.ts).
  *
  * Trade-off: si suspendes a un usuario, su sesión sigue válida hasta que
- * expire el JWT (7d). Para app privada es aceptable; si fuera pública
- * grande, usarías una revocation list en DB.
+ * expire el JWT (7d). Para app privada es aceptable. Si necesitas
+ * revocation instantánea, hay que añadir una revocation list en DB
+ * (no urgente).
+ *
+ * Por qué importa: cada request a /dashboard, /crops, /engine... pasa por
+ * este layout. Si tocara DB, un timeout de Turso colgaría toda la UI.
  */
 export async function getCurrentUser(): Promise<CurrentUser | null> {
   const cookieStore = await cookies();
@@ -31,9 +35,6 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   };
 }
 
-/**
- * Solo el userId. Para sitios que no necesiten email/name.
- */
 export async function getCurrentUserId(): Promise<string | null> {
   const user = await getCurrentUser();
   return user?.id ?? null;
