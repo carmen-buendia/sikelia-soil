@@ -88,3 +88,7 @@ apps/web/data/*.db-shm
 # Satellite
 .satellite-cache/
 
+
+# Drizzle introspect snapshots (regenerables)
+packages/db/drizzle/schema.ts
+packages/db/drizzle/relations.ts
