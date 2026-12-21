@@ -92,3 +92,45 @@ export interface UseCopernicusDataReturn {
   refetch: () => Promise<void>;
   lastUpdated: Date | null;
 }
+
+// ----------------------------------------------------------------------------
+// Credentials & Status Types
+// ----------------------------------------------------------------------------
+
+export type CopernicusStatus =
+  | {
+      kind: "configured";
+      instanceId?: string;
+      clientId?: string;
+      updatedAt?: string;
+    }
+  | { kind: "none" }
+  | { kind: "loading" };
+
+export interface CopernicusCredentialsResponse {
+  configured?: boolean;
+  secretSet?: boolean;
+  instanceId?: string;
+  clientId?: string;
+  updatedAt?: string;
+}
+
+// Tipos
+export interface SatelliteStatPoint {
+  from: string;
+  to: string;
+  mean: number;
+  min: number;
+  max: number;
+  stDev: number;
+}
+
+export type NdviStatus = "healthy" | "attention" | "alert";
+
+export interface SatelliteStatsState {
+  series: SatelliteStatPoint[];
+  latest: SatelliteStatPoint | null;
+  previous: SatelliteStatPoint | null;
+  loading: boolean;
+  error: string | null;
+}
