@@ -1,8 +1,8 @@
 // apps/web/components/features/dashboard/components/ServerStatus.tsx
 "use client";
 
+import { ConnectionStatus } from "@sikelia-soil/core";
 import { Wifi, WifiOff, Loader2, Satellite } from "lucide-react";
-import type { ConnectionStatus } from "@/hooks/useServerStatus";
 
 interface ServerStatusProps {
   sensors: ConnectionStatus;

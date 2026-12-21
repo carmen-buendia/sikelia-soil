@@ -1,6 +1,5 @@
 // apps/web/lib/buildEngineEvidence.ts
-import type { EngineEvidence, EOEvidence } from "@sikelia-soil/core";
-import type { SatelliteStatPoint } from "@/hooks/useSatelliteStats";
+import type { EngineEvidence, EOEvidence, SatelliteStatPoint } from "@sikelia-soil/core";
 
 interface IndexInput {
   latest: SatelliteStatPoint | null;

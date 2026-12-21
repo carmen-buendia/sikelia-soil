@@ -1,51 +1,38 @@
 // apps/web/components/features/dashboard/components/FincaBoundary.tsx
 "use client";
 
-import { useEffect } from "react";
-import { Source, Layer, useMap } from "react-map-gl/maplibre";
-import type { LngLatBoundsTuple } from "@/hooks/useSatelliteData";
+import { Source, Layer } from "react-map-gl/maplibre";
+import type { Feature, MultiPolygon, Polygon } from "geojson";
+import type {
+  FillLayerSpecification,
+  LineLayerSpecification,
+} from "maplibre-gl";
+
+const FILL_PAINT: FillLayerSpecification["paint"] = {
+  "fill-color": "#FFFFFF",
+  "fill-opacity": 0.08,
+};
+
+const OUTLINE_PAINT: LineLayerSpecification["paint"] = {
+  "line-color": "#FFFFFF",
+  "line-width": 2,
+  "line-opacity": 0.95,
+};
+
+type BoundaryFeature = Feature<Polygon | MultiPolygon>;
 
 interface FincaBoundaryProps {
-  boundary: any;
-  bounds?: LngLatBoundsTuple;
+  boundary: BoundaryFeature | null | undefined;
+  bounds?: [number, number, number, number];
 }
 
-export function FincaBoundary({ boundary, bounds }: FincaBoundaryProps) {
-  const { current: map } = useMap();
-
-  useEffect(() => {
-    if (!bounds || !map) return;
-    map.fitBounds(bounds, {
-      padding: 40,
-      maxZoom: 17,
-      pitch: 0,
-      duration: 800,
-    });
-  }, [map, bounds]);
-
+export function FincaBoundary({ boundary }: FincaBoundaryProps) {
   if (!boundary) return null;
 
   return (
     <Source id="finca-boundary" type="geojson" data={boundary}>
-      <Layer
-        id="finca-boundary-fill"
-        type="fill"
-        paint={{ "fill-color": "#FFFFFF", "fill-opacity": 0.06 }}
-      />
-      <Layer
-        id="finca-boundary-halo"
-        type="line"
-        paint={{
-          "line-color": "#000000",
-          "line-width": 4,
-          "line-opacity": 0.45,
-        }}
-      />
-      <Layer
-        id="finca-boundary-line"
-        type="line"
-        paint={{ "line-color": "#FFFFFF", "line-width": 2 }}
-      />
+      <Layer id="finca-boundary-fill" type="fill" paint={FILL_PAINT} />
+      <Layer id="finca-boundary-outline" type="line" paint={OUTLINE_PAINT} />
     </Source>
   );
 }

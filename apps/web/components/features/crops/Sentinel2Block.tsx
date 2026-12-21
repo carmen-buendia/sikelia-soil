@@ -8,8 +8,8 @@ import {
   ndmiToStatus,
   bsiToStatus,
   trend,
-  type SatelliteStatPoint,
 } from "@/hooks/useSatelliteStats";
+import { SatelliteStatPoint } from "@sikelia-soil/core";
 
 type StatusKey = "healthy" | "attention" | "alert";
 
