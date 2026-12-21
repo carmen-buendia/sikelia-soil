@@ -2,43 +2,62 @@
 
 import type { LayerConfig } from "@/data/layerConfig";
 
-export function LayerLegend({ config }: { config: LayerConfig }) {
-  if (!config.legend && !config.legendNote) return null;
+interface LayerLegendProps {
+  config?: LayerConfig;
+}
+
+export function LayerLegend({ config }: LayerLegendProps) {
+  if (!config) return null;
+
+  const hasStops = config.legend && config.legend.length > 0;
+  const hasNote = Boolean(config.legendNote);
+  if (!hasStops && !hasNote) return null;
+
+  const isRadar = config.id === "S1_SAR";
 
   return (
-    <div className="absolute bottom-3 right-3 z-[1100] bg-white/95 rounded shadow p-3 max-w-[220px]">
-      <div className="text-xs font-semibold text-gray-800 mb-2">
+    <div className="absolute bottom-3 right-3 z-[1100] bg-white/95 backdrop-blur-sm rounded-lg shadow-lg border border-black/10 p-3 max-w-[260px]">
+      <div className="text-xs font-bold text-gray-900 leading-tight">
         {config.label}
       </div>
 
-      {config.legend && (
-        <ul className="space-y-1">
+      {config.description && (
+        <p className="text-[10px] text-gray-600 mt-0.5 leading-snug">
+          {config.description}
+        </p>
+      )}
+
+      {hasStops && (
+        <div className="mt-2 pt-2 border-t border-gray-200 space-y-1">
           {config.legend.map((stop, i) => (
-            <li
-              key={i}
-              className="flex items-center gap-2 text-[10px] text-gray-700"
-            >
+            <div key={i} className="flex items-center gap-2">
               <span
-                className="inline-block w-4 h-3 rounded-sm border border-gray-300"
+                className="inline-block w-5 h-3 rounded-sm border border-gray-400/60 shrink-0"
                 style={{ backgroundColor: stop.color }}
               />
-              <span>{stop.label}</span>
-            </li>
+              <span className="text-[10px] text-gray-800 leading-tight">
+                {stop.label}
+              </span>
+            </div>
           ))}
-        </ul>
-      )}
-
-      {!config.legend && config.legendNote && (
-        <div className="text-[10px] text-gray-500 leading-snug">
-          {config.legendNote}
         </div>
       )}
 
-      {config.legend && config.legendNote && (
-        <div className="text-[10px] text-gray-500 leading-snug mt-2 border-t pt-1.5">
+      {hasNote && (
+        <p
+          className={`text-[10px] text-gray-600 leading-snug ${
+            hasStops ? "mt-2 pt-2 border-t border-gray-200" : "mt-2"
+          }`}
+        >
           {config.legendNote}
-        </div>
+        </p>
       )}
+
+      <div className="text-[9px] text-gray-400 mt-2 uppercase tracking-wider">
+        {isRadar
+          ? "Sentinel-1 GRD · Radar SAR · Copernicus"
+          : "Sentinel-2 L2A · Copernicus"}
+      </div>
     </div>
   );
 }

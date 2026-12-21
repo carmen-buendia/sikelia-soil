@@ -2,17 +2,11 @@
 "use client";
 
 import { useMemo } from "react";
-import type { CropObservation } from "@sikelia-soil/core";
+import type { SystemObservation } from "@sikelia-soil/core";
 import { useCropSystemsContext } from "@/components/features/crops/CropSystemsProvider";
 import { buildSystemObservations } from "./buildSystemObservations";
 import { buildSatelliteObservation } from "./buildSatelliteObservation";
 import { useSatelliteStats } from "./useSatelliteStats";
-
-export interface SystemObservation extends CropObservation {
-  systemName: string;
-  systemIcon: string;
-  template: string;
-}
 
 export function useAllObservations(): SystemObservation[] {
   const { systems } = useCropSystemsContext();

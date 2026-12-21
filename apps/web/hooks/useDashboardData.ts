@@ -13,6 +13,23 @@ import { useFincaSatellite } from "@/hooks/useFincaSatellite";
 
 const FINCA_AREA_HA = 0.5; // pendiente: calcular con L.GeometryUtil.geodesicArea
 
+/** Coacciona a número: number, string numérico, o array de un elemento. */
+function asNumber(v: unknown): number | null {
+  if (typeof v === "number" && Number.isFinite(v)) return v;
+  if (typeof v === "string") {
+    const n = parseFloat(v);
+    return Number.isFinite(n) ? n : null;
+  }
+  if (Array.isArray(v) && v.length > 0) return asNumber(v[0]);
+  return null;
+}
+
+/** Toma el valor numérico de un punto de serie, sea cual sea su forma. */
+function pointMean(p: unknown): number | null {
+  if (!p || typeof p !== "object") return null;
+  return asNumber((p as { mean?: unknown }).mean);
+}
+
 // SHI satelital provisional (0-100), determinista y auditable.
 // Sustituir por SHI de laboratorio cuando exista muestreo.
 function satelliteSHI(
@@ -44,11 +61,11 @@ export function useDashboardData() {
   const ndmi = latest.NDMI;
   const bsi = latest.BSI;
 
-  const shiSat = satelliteSHI(
-    ndvi?.mean ?? null,
-    ndmi?.mean ?? null,
-    bsi?.mean ?? null,
-  );
+  const ndviMean = pointMean(ndvi);
+  const ndmiMean = pointMean(ndmi);
+  const bsiMean = pointMean(bsi);
+
+  const shiSat = satelliteSHI(ndviMean, ndmiMean, bsiMean);
 
   const kpis: DashboardKpi[] = useMemo(
     () => [
@@ -59,7 +76,7 @@ export function useDashboardData() {
       },
       {
         id: "kpi-ndvi",
-        value: ndvi ? ndvi.mean.toFixed(2) : "—",
+        value: ndviMean != null ? ndviMean.toFixed(2) : "—",
         icon: "leaf",
       },
       { id: "kpi-soil-moisture", value: "—", icon: "droplet" },
@@ -67,11 +84,11 @@ export function useDashboardData() {
       { id: "kpi-co2", value: "—", icon: "trees" },
       { id: "kpi-mycorrhiza", value: "—", icon: "activity" },
     ],
-    [shiSat, ndvi],
+    [shiSat, ndviMean],
   );
 
   const zones: ZoneData[] = useMemo(() => {
-    if (!ndvi) return [];
+    if (!ndvi || ndviMean == null) return [];
     return [
       {
         id: "finca-assoro",
@@ -82,11 +99,11 @@ export function useDashboardData() {
         moisture: null,
         organicCarbon: null,
         mycorrhizae: null,
-        status: statusFromNdvi(ndvi.mean),
+        status: statusFromNdvi(ndviMean),
         lastObservation: ndvi.to,
       },
     ];
-  }, [ndvi, shiSat]);
+  }, [ndvi, ndviMean, shiSat]);
 
   const carbon: CarbonSummary = useMemo(
     () => ({

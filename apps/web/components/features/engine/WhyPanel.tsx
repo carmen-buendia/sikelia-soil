@@ -3,11 +3,7 @@
 
 import { Brain } from "lucide-react";
 import { VOTE_DOT_COLOR, weightTextColor } from "@/config/engine.styles";
-import { EngineOutput } from "@isola-node/rule-engine";
-
-interface WhyPanelProps {
-  output: EngineOutput;
-}
+import { WhyPanelProps } from "@sikelia-soil/core";
 
 export function WhyPanel({ output }: WhyPanelProps) {
   const winner = output.state;

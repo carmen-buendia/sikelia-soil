@@ -1,9 +1,8 @@
 // apps/web/hooks/buildSatelliteObservation.ts
-import type { CropObservation, CropSystem } from "@sikelia-soil/core";
+import type { CropObservation, CropSystem, SatelliteStatPoint } from "@sikelia-soil/core";
 import {
   ndviToStatus,
   trend,
-  type SatelliteStatPoint,
 } from "./useSatelliteStats";
 
 /**

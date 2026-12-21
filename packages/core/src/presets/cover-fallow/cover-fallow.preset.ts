@@ -1,9 +1,4 @@
 // packages/core/src/presets/cover-fallow/cover-fallow.preset.ts
-import type {
-  CropObservation,
-  CropSystem,
-  KpiItem,
-} from "../../domain/crop-system";
 import {
   COVER_KPIS,
   COVER_SPECIES,
@@ -11,6 +6,7 @@ import {
   FALLOW_TIMELINE,
 } from "../../data/coverFallow.data";
 import { content } from "../../content/locales/es/content";
+import { CropSystem, CropObservation, KpiItem } from "@sikelia-soil/core";
 
 export function buildCoverFallowPreset(): CropSystem {
   const now = new Date().toISOString();

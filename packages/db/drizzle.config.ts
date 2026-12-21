@@ -1,29 +1,50 @@
 // packages/db/drizzle.config.ts
-
 import { defineConfig } from "drizzle-kit";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 
-const envPath = resolve(process.cwd(), "../../apps/web/.env.local");
+const candidates = [
+  resolve(process.cwd(), "../../apps/web/.env.local"), // cwd = packages/db (pnpm --filter)
+  resolve(process.cwd(), "apps/web/.env.local"), // cwd = raíz
+  resolve(process.cwd(), ".env.local"), // cwd = packages/db con .env.local propio
+  resolve(process.cwd(), ".env"), // fallback: .env
+];
 
-try {
-  const envContent = readFileSync(envPath, "utf-8");
-  envContent.split("\n").forEach((line) => {
-    const trimmed = line.trim();
-    if (trimmed && !trimmed.startsWith("#")) {
-      const [key, ...valueParts] = trimmed.split("=");
-      if (key && valueParts.length > 0) {
-        process.env[key.trim()] = valueParts
-          .join("=")
-          .trim()
-          .replace(/^["']|["']$/g, "");
-      }
+let envLoadedFrom: string | null = null;
+
+for (const envPath of candidates) {
+  if (!existsSync(envPath)) continue;
+  try {
+    const envContent = readFileSync(envPath, "utf-8");
+    for (const line of envContent.split(/\r?\n/)) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#")) continue;
+      const eqIndex = trimmed.indexOf("=");
+      if (eqIndex <= 0) continue;
+      const key = trimmed.slice(0, eqIndex).trim();
+      const rawValue = trimmed.slice(eqIndex + 1).trim();
+      const value = rawValue.replace(/^["']|["']$/g, "");
+      process.env[key] = value;
     }
-  });
-  console.log("✅ Variables de entorno cargadas desde apps/web/.env.local");
-} catch (error) {
-  console.error("❌ No se pudo leer apps/web/.env.local");
-  throw error;
+    envLoadedFrom = envPath;
+    break;
+  } catch (err) {
+    console.warn(`⚠️  No se pudo leer ${envPath}:`, err);
+  }
+}
+
+if (!envLoadedFrom) {
+  console.error("❌ No se encontró .env.local. Rutas probadas:");
+  candidates.forEach((p) => console.error(`   - ${p}`));
+  process.exit(1);
+}
+
+
+const required = ["TURSO_DATABASE_URL", "TURSO_AUTH_TOKEN"];
+const missing = required.filter((k) => !process.env[k]);
+if (missing.length > 0) {
+  console.error(`❌ Faltan variables: ${missing.join(", ")}`);
+  process.exit(1);
 }
 
 export default defineConfig({
@@ -35,5 +56,5 @@ export default defineConfig({
     authToken: process.env.TURSO_AUTH_TOKEN!,
   },
   verbose: true,
-  strict: true,
+  strict: false,
 });
