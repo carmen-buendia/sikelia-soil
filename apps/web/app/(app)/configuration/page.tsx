@@ -1,3 +1,4 @@
+// apps/web/app/(app)/configuration/page.tsx
 "use client";
 
 import { useState, useEffect } from "react";
@@ -23,6 +24,25 @@ import { FarmBoundarySettings } from "@/components/features/configuration/FarmBo
 
 const locale = getLocale("es");
 const configContent = locale.ui.configuration;
+
+// Una sola clave de storage, usada al leer y al escribir.
+const SETTINGS_STORAGE_KEY = "sikelia_settings";
+
+interface StoredSettings {
+  darkMode: boolean;
+  autoRefresh: boolean;
+  refreshInterval: string;
+  emailAlerts: boolean;
+  pushAlerts: boolean;
+}
+
+const DEFAULT_SETTINGS: StoredSettings = {
+  darkMode: false,
+  autoRefresh: true,
+  refreshInterval: "30",
+  emailAlerts: true,
+  pushAlerts: false,
+};
 
 function Toggle({
   checked,
@@ -58,39 +78,48 @@ export default function ConfigurationPage() {
     "general" | "farm" | "alerts" | "sensors" | "account"
   >("general");
 
-  // Estados
-  const [darkMode, setDarkMode] = useState(false);
-  const [autoRefresh, setAutoRefresh] = useState(true);
-  const [refreshInterval, setRefreshInterval] = useState("30");
-  const [emailAlerts, setEmailAlerts] = useState(true);
-  const [pushAlerts, setPushAlerts] = useState(false);
+  // Estados — inicializados con DEFAULT_SETTINGS (SSR-safe)
+  const [darkMode, setDarkMode] = useState(DEFAULT_SETTINGS.darkMode);
+  const [autoRefresh, setAutoRefresh] = useState(DEFAULT_SETTINGS.autoRefresh);
+  const [refreshInterval, setRefreshInterval] = useState(
+    DEFAULT_SETTINGS.refreshInterval,
+  );
+  const [emailAlerts, setEmailAlerts] = useState(DEFAULT_SETTINGS.emailAlerts);
+  const [pushAlerts, setPushAlerts] = useState(DEFAULT_SETTINGS.pushAlerts);
   const [isSaved, setIsSaved] = useState(false);
 
+  // Hidratación desde localStorage (solo client)
   useEffect(() => {
-    const savedSettings = localStorage.getItem("settings");
-    if (savedSettings) {
-      const parsed = JSON.parse(savedSettings);
-
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setDarkMode(parsed.darkMode ?? false);
-
-      setAutoRefresh(parsed.autoRefresh ?? true);
-
-      setRefreshInterval(parsed.refreshInterval ?? "30");
-
-      setEmailAlerts(parsed.emailAlerts ?? true);
+    const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+    if (!raw) return;
+    let p: Partial<StoredSettings> = {};
+    try {
+      p = JSON.parse(raw);
+    } catch {
+      // storage corrupto → ignoramos, se reescribirá al guardar
+      return;
     }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDarkMode(p.darkMode ?? DEFAULT_SETTINGS.darkMode);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setAutoRefresh(p.autoRefresh ?? DEFAULT_SETTINGS.autoRefresh);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setRefreshInterval(p.refreshInterval ?? DEFAULT_SETTINGS.refreshInterval);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setEmailAlerts(p.emailAlerts ?? DEFAULT_SETTINGS.emailAlerts);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setPushAlerts(p.pushAlerts ?? DEFAULT_SETTINGS.pushAlerts);
   }, []);
 
   const handleSave = () => {
-    const settings = {
+    const settings: StoredSettings = {
       darkMode,
       autoRefresh,
       refreshInterval,
       emailAlerts,
       pushAlerts,
     };
-    localStorage.setItem("sikelia_settings", JSON.stringify(settings));
+    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
     setIsSaved(true);
     setTimeout(() => setIsSaved(false), 2000);
   };
@@ -255,6 +284,7 @@ export default function ConfigurationPage() {
             </Button>
           </div>
         )}
+
         {activeTab === "farm" && <FarmBoundarySettings />}
 
         {/* Tab: Alertas */}

@@ -21,8 +21,7 @@ import { BrandLogo, Button } from "@sikelia-soil/ui";
 import { NotificationBell } from "@/components/features/notifications";
 import { ServerStatus } from "@/components/features/dashboard/components/ServerStatus";
 import { useServerStatus } from "@/hooks/useServerStatus";
-import { invalidateBoundaryCache } from "@/hooks/useSatelliteData";
-import { invalidateStatsCache } from "@/hooks/useSatelliteStats";
+import { invalidateAllClientCaches } from "@/lib/cache/clientCacheRegistry";
 import { getLocale } from "@sikelia-soil/core";
 import { logout } from "@/app/(auth)/login/actions";
 
@@ -57,10 +56,21 @@ export function Navbar({
   }, [pathname]);
 
   const handleLogout = async () => {
-    invalidateBoundaryCache();
-    invalidateStatsCache();
-    await logout();
-    window.location.assign("/login");
+    try {
+      invalidateAllClientCaches();
+    } catch (e) {
+      console.warn(e);
+    }
+    try {
+      await logout();
+    } catch (e) {
+      // NEXT_REDIRECT (si logout usa redirect) → no navegar, framework se encarga
+      const digest = (e as { digest?: string })?.digest;
+      if (digest?.startsWith?.("NEXT_REDIRECT")) return;
+      console.error("[logout] failed:", e);
+      return;
+    }
+    window.location.href = "/login";
   };
 
   return (
