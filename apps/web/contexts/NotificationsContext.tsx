@@ -1,3 +1,4 @@
+// apps/web/contexts/NotificationsContext.tsx
 "use client";
 
 import {
@@ -16,6 +17,7 @@ import {
   markAsRead as markAsReadUtil,
   markAllAsRead as markAllAsReadUtil,
 } from "@sikelia-soil/utils";
+import { registerCacheInvalidator } from "@/lib/cache/clientCacheRegistry";
 
 const STORAGE_KEY = "sikelia-soil-notifications";
 
@@ -34,10 +36,41 @@ const NotificationsContext = createContext<NotificationsContextValue | null>(
   null,
 );
 
+// In-flight notifications state so the invalidator (called from cache registry
+// on logout/login) can also clear localStorage + any mounted state.
+
+const notificationInvalidators = new Set<() => void>();
+
+function clearNotificationsStorage() {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+// Register a global invalidator that clears the storage.
+// State clearing is handled by the provider subscribing to a "clear" event.
+registerCacheInvalidator(() => {
+  clearNotificationsStorage();
+  for (const fn of notificationInvalidators) fn();
+});
+
 export function NotificationsProvider({ children }: { children: ReactNode }) {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isHydrated, setIsHydrated] = useState(false);
 
+  // Subscribe to global invalidation (called by invalidateAllClientCaches)
+  useEffect(() => {
+    const clear = () => setNotifications([]);
+    notificationInvalidators.add(clear);
+    return () => {
+      notificationInvalidators.delete(clear);
+    };
+  }, []);
+
+  // Hydrate from localStorage on mount
   useEffect(() => {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
@@ -52,6 +85,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  // Persist to localStorage
   useEffect(() => {
     if (!isHydrated) return;
     try {
@@ -84,6 +118,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
 
   const clearAll = useCallback(() => {
     setNotifications([]);
+    clearNotificationsStorage();
   }, []);
 
   const unreadCount = useMemo(

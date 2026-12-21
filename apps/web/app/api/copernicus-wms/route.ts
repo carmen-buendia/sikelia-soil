@@ -1,3 +1,4 @@
+// apps/web/app/api/copernicus-wms/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
@@ -5,13 +6,42 @@ import crypto from "crypto";
 import zlib from "zlib";
 import os from "os";
 import { getCurrentUserId } from "@/lib/auth/getCurrentUser";
+import { resolveInstanceId } from "@/lib/copernicus/credentials";
+import { ALL_WMS_LAYER_NAMES } from "@/data/layerConfig";
 
 const SH_HOST = ["sh", "dataspace", "copernicus", "eu"].join(".");
 const BASE_CACHE_DIR = process.env.VERCEL
   ? path.join(os.tmpdir(), "sikelia-satellite-cache")
   : path.join(process.cwd(), ".satellite-cache");
-
 const CACHE_DIR = path.join(BASE_CACHE_DIR, "wms");
+
+const EMPTY_CACHE_SECONDS = 300;
+const FETCH_TIMEOUT_MS = 12_000;
+
+// Caché en memoria para no consultar la BD por cada tile del mapa
+const instanceIdCache = new Map<
+  string,
+  { value: string | null; expiresAt: number }
+>();
+const INSTANCE_TTL_MS = 5 * 60 * 1000; // 5 minutos
+
+// Deduplicación de peticiones simultáneas a Copernicus para la misma tile
+const inflightRequests = new Map<string, Promise<Buffer | null>>();
+
+async function getCachedInstanceId(userId: string): Promise<string | null> {
+  const now = Date.now();
+  const cached = instanceIdCache.get(userId);
+  if (cached && cached.expiresAt > now) {
+    return cached.value;
+  }
+
+  const instanceId = await resolveInstanceId(userId);
+  instanceIdCache.set(userId, {
+    value: instanceId,
+    expiresAt: now + INSTANCE_TTL_MS,
+  });
+  return instanceId;
+}
 
 function createTransparentPng1x1(): Buffer {
   const sig = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -57,28 +87,108 @@ function isValidPng(buf: Buffer): boolean {
 }
 
 function pngResponse(buf: Buffer, cacheStatus: string, maxAge = 86400) {
+  const effectiveMaxAge = maxAge > 0 ? maxAge : EMPTY_CACHE_SECONDS;
   return new NextResponse(new Uint8Array(buf), {
     status: 200,
     headers: {
       "Content-Type": "image/png",
-      "Cache-Control": maxAge > 0 ? `private, max-age=${maxAge}` : "no-store",
+      "Cache-Control": `private, max-age=${effectiveMaxAge}`,
       "X-Offline-Cache": cacheStatus,
     },
   });
 }
 
+async function fetchUpstream(url: string, attempts = 2): Promise<Response> {
+  let lastErr: unknown;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      return await fetch(url, {
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      });
+    } catch (e) {
+      lastErr = e;
+      if (i < attempts - 1) {
+        await new Promise((r) => setTimeout(r, 400 * (i + 1)));
+      }
+    }
+  }
+  throw lastErr instanceof Error ? lastErr : new Error(String(lastErr));
+}
+
+async function downloadAndCacheTile(
+  upstreamUrl: string,
+  cacheFile: string,
+): Promise<Buffer | null> {
+  const res = await fetchUpstream(upstreamUrl);
+  const contentType = res.headers.get("content-type") ?? "";
+  const buffer = Buffer.from(await res.arrayBuffer());
+
+  if (!res.ok || !contentType.includes("image/") || !isValidPng(buffer)) {
+    const errorPreview = !contentType.includes("image/")
+      ? buffer.toString("utf-8").slice(0, 300)
+      : `HTTP ${res.status}`;
+    console.error("[WMS] Error upstream Copernicus:", res.status, errorPreview);
+    return null;
+  }
+
+  try {
+    await fs.mkdir(CACHE_DIR, { recursive: true });
+    await fs.writeFile(cacheFile, buffer);
+  } catch (fsErr) {
+    console.warn("[WMS] No se pudo guardar en caché de disco:", fsErr);
+  }
+
+  return buffer;
+}
+
 export async function GET(req: NextRequest) {
-  const userId = await getCurrentUserId();
+  let userId: string | null = null;
+  try {
+    userId = await getCurrentUserId();
+  } catch (err) {
+    console.error("[WMS] auth error:", err);
+    return new NextResponse(null, { status: 401 });
+  }
   if (!userId) {
     return new NextResponse(null, { status: 401 });
   }
 
-  const instanceId = process.env.COPERNICUS_INSTANCE_ID?.trim();
+  // BYOK: Instance ID del usuario cacheado en memoria (con fallback a env).
+  const instanceId = await getCachedInstanceId(userId);
+
   const params = new URLSearchParams(req.nextUrl.searchParams);
   const forceRefresh = params.get("refresh") === "1";
   params.delete("refresh");
 
-  const stableKey = `${userId}|${params.get("layers")}|${params.get("bbox")}|${params.get("width")}`;
+  // 🔒 Validación de capas
+  const requestedLayers = params.get("layers") ?? "";
+  const layerList = requestedLayers
+    .split(",")
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  if (
+    layerList.length === 0 ||
+    layerList.some((l) => !ALL_WMS_LAYER_NAMES.has(l))
+  ) {
+    console.warn("[WMS] Capa no permitida:", requestedLayers);
+    return pngResponse(EMPTY_PNG, "LAYER-NOT-ALLOWED", 0);
+  }
+
+  // 🔑 Cache key — incluye instanceId, maxcc y styles para evitar colisiones
+  const stableKey = [
+    userId,
+    instanceId ?? "",
+    requestedLayers,
+    params.get("styles") ?? "",
+    params.get("bbox") ?? "",
+    params.get("width") ?? "",
+    params.get("height") ?? "",
+    params.get("time") ?? "",
+    params.get("maxcc") ?? "",
+    params.get("srs") ?? params.get("crs") ?? "",
+  ].join("|");
+
   const hash = crypto.createHash("sha256").update(stableKey).digest("hex");
   const cacheFile = path.join(CACHE_DIR, `${hash}.png`);
 
@@ -90,41 +200,29 @@ export async function GET(req: NextRequest) {
       }
       await fs.unlink(cacheFile).catch(() => {});
     } catch {
-      // No existe en caché aún
+      // no existe en caché
     }
   }
 
   if (process.env.SATELLITE_OFFLINE_ONLY === "true" || !instanceId) {
-    console.error("[WMS] Falta COPERNICUS_INSTANCE_ID o modo offline activo");
     return pngResponse(EMPTY_PNG, "OFFLINE-EMPTY", 0);
   }
 
   try {
     const upstreamUrl = `https://${SH_HOST}/ogc/wms/${instanceId}?${params.toString()}`;
-    const res = await fetch(upstreamUrl, {
-      signal: AbortSignal.timeout(15_000),
-    });
 
-    const contentType = res.headers.get("content-type") ?? "";
-    const buffer = Buffer.from(await res.arrayBuffer());
-
-    if (!res.ok || !contentType.includes("image/") || !isValidPng(buffer)) {
-      const errorPreview = !contentType.includes("image/")
-        ? buffer.toString("utf-8").slice(0, 300)
-        : `HTTP ${res.status}`;
-      console.error(
-        "[WMS] Error upstream Copernicus:",
-        res.status,
-        errorPreview,
-      );
-      return pngResponse(EMPTY_PNG, "INVALID-UPSTREAM", 0);
+    // Evita descargar dos veces la misma tile si llegan 2 peticiones a la vez
+    let pending = inflightRequests.get(hash);
+    if (!pending) {
+      pending = downloadAndCacheTile(upstreamUrl, cacheFile).finally(() => {
+        inflightRequests.delete(hash);
+      });
+      inflightRequests.set(hash, pending);
     }
 
-    try {
-      await fs.mkdir(CACHE_DIR, { recursive: true });
-      await fs.writeFile(cacheFile, buffer);
-    } catch (fsErr) {
-      console.warn("[WMS] No se pudo guardar en caché de disco:", fsErr);
+    const buffer = await pending;
+    if (!buffer) {
+      return pngResponse(EMPTY_PNG, "INVALID-UPSTREAM", 0);
     }
 
     return pngResponse(buffer, "DOWNLOADED", 86400);

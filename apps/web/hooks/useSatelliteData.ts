@@ -2,131 +2,173 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getLayerConfig, type SatelliteLayer } from "@/data/layerConfig";
+import {
+  getLayerConfig,
+  type LayerConfig,
+  type SatelliteLayer,
+} from "@/data/layerConfig";
+import { registerCacheInvalidator } from "@/lib/cache/clientCacheRegistry";
 
-export type { SatelliteLayer };
-export type LngLatBoundsTuple = [number, number, number, number]; // [west, south, east, north]
+export type { LayerConfig, SatelliteLayer };
 
+export type LngLatBoundsTuple = [number, number, number, number];
+
+const FINCA_CENTER_FALLBACK: [number, number] = [37.6253, 14.4217];
 const WMS_PROXY_URL = "/api/copernicus-wms";
 
-// Caché en memoria del cliente: evita repetir la petición al cambiar de pestaña
-let cachedBoundary: any = null;
-let hasFetchedBoundary = false;
-let inflightBoundary: Promise<any> | null = null;
+// Cache a nivel de módulo
+let boundaryCache: any | null | undefined = undefined;
+let boundaryPromise: Promise<any> | null = null;
 
+/** Invalida la caché del boundary (p. ej. tras editar la finca). */
 export function invalidateBoundaryCache() {
-  cachedBoundary = null;
-  hasFetchedBoundary = false;
+  boundaryCache = undefined;
+  boundaryPromise = null;
 }
+registerCacheInvalidator(invalidateBoundaryCache);
+function computeCenterAndBounds(boundary: any): {
+  center: [number, number];
+  bounds: LngLatBoundsTuple;
+} | null {
+  if (!boundary) return null;
 
-async function fetchBoundaryOnce(): Promise<any> {
-  if (hasFetchedBoundary) return cachedBoundary;
-  if (!inflightBoundary) {
-    inflightBoundary = fetch("/api/farm/boundary")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((json) => {
-        cachedBoundary = json;
-        hasFetchedBoundary = true;
-        return json;
-      })
-      .finally(() => {
-        inflightBoundary = null;
-      });
+  const geom = boundary.type === "Feature" ? boundary.geometry : boundary;
+  if (!geom) return null;
+
+  let rings: [number, number][][] = [];
+
+  if (geom.type === "Polygon" && Array.isArray(geom.coordinates)) {
+    rings = [geom.coordinates[0]];
+  } else if (geom.type === "MultiPolygon" && Array.isArray(geom.coordinates)) {
+    rings = geom.coordinates
+      .map((poly: any) => poly?.[0])
+      .filter((ring: any) => Array.isArray(ring));
+  } else {
+    return null;
   }
-  return inflightBoundary;
-}
 
-function extractGeometryStats(geojson: any): {
-  center: [number, number] | null;
-  bounds: LngLatBoundsTuple | null;
-} {
-  let west = Infinity;
-  let south = Infinity;
-  let east = -Infinity;
-  let north = -Infinity;
-  let sumLon = 0;
+  let minLng = Infinity;
+  let minLat = Infinity;
+  let maxLng = -Infinity;
+  let maxLat = -Infinity;
+  let sumLng = 0;
   let sumLat = 0;
   let count = 0;
 
-  const scanCoords = (coords: any) => {
-    if (!Array.isArray(coords)) return;
-    if (typeof coords[0] === "number" && typeof coords[1] === "number") {
-      const [lon, lat] = coords;
-      if (lon < west) west = lon;
-      if (lon > east) east = lon;
-      if (lat < south) south = lat;
-      if (lat > north) north = lat;
-      sumLon += lon;
+  for (const ring of rings) {
+    for (const [lng, lat] of ring) {
+      if (lng < minLng) minLng = lng;
+      if (lng > maxLng) maxLng = lng;
+      if (lat < minLat) minLat = lat;
+      if (lat > maxLat) maxLat = lat;
+      sumLng += lng;
       sumLat += lat;
-      count += 1;
-    } else {
-      coords.forEach(scanCoords);
+      count++;
     }
-  };
-
-  if (geojson?.type === "FeatureCollection") {
-    geojson.features?.forEach((f: any) => scanCoords(f.geometry?.coordinates));
-  } else if (geojson?.type === "Feature") {
-    scanCoords(geojson.geometry?.coordinates);
-  } else if (geojson?.coordinates) {
-    scanCoords(geojson.coordinates);
   }
 
-  if (count === 0 || west === Infinity) {
-    return { center: null, bounds: null };
-  }
+  if (count === 0) return null;
 
   return {
-    center: [sumLat / count, sumLon / count],
-    bounds: [west, south, east, north],
+    center: [sumLat / count, sumLng / count],
+    bounds: [minLng, minLat, maxLng, maxLat],
+  };
+}
+
+/** Estado inicial derivado de la caché — se evalúa solo en el primer render. */
+function getInitialBoundaryState() {
+  if (boundaryCache === undefined) {
+    return {
+      boundary: null as any,
+      center: FINCA_CENTER_FALLBACK,
+      bounds: undefined as LngLatBoundsTuple | undefined,
+      loading: true,
+    };
+  }
+  if (!boundaryCache) {
+    return {
+      boundary: null as any,
+      center: FINCA_CENTER_FALLBACK,
+      bounds: undefined as LngLatBoundsTuple | undefined,
+      loading: false,
+    };
+  }
+  const computed = computeCenterAndBounds(boundaryCache);
+  return {
+    boundary: boundaryCache,
+    center: computed?.center ?? FINCA_CENTER_FALLBACK,
+    bounds: computed?.bounds,
+    loading: false,
   };
 }
 
 export function useSatelliteData() {
   const [activeLayer, setActiveLayer] = useState<SatelliteLayer>("NDVI");
-  const [boundary, setBoundary] = useState<any>(cachedBoundary);
-  const [isLoadingBoundary, setIsLoadingBoundary] =
-    useState<boolean>(!hasFetchedBoundary);
-  const [farmCoordinates, setFarmCoordinates] = useState<
-    [number, number] | null
-  >(() =>
-    cachedBoundary ? extractGeometryStats(cachedBoundary).center : null,
+
+  const [initialBoundary] = useState(getInitialBoundaryState);
+  const [boundary, setBoundary] = useState<any>(initialBoundary.boundary);
+  const [farmCoordinates, setFarmCoordinates] = useState<[number, number]>(
+    initialBoundary.center,
   );
   const [fincaBounds, setFincaBounds] = useState<LngLatBoundsTuple | undefined>(
-    () =>
-      cachedBoundary
-        ? (extractGeometryStats(cachedBoundary).bounds ?? undefined)
-        : undefined,
+    initialBoundary.bounds,
   );
+  const [isLoadingBoundary, setIsLoadingBoundary] = useState(
+    initialBoundary.loading,
+  );
+
+  // --- Copernicus BYOK ---
+  const [isCopernicusConfigured, setIsCopernicusConfigured] =
+    useState<boolean>(false);
+  const [isCopernicusLoading, setIsCopernicusLoading] = useState(true);
+
+  useEffect(() => {
+    if (boundaryCache !== undefined) return;
+
+    let cancelled = false;
+
+    if (!boundaryPromise) {
+      boundaryPromise = fetch("/api/farm/boundary")
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null);
+    }
+
+    boundaryPromise.then((json) => {
+      if (cancelled) return;
+      boundaryCache = json;
+      if (json) {
+        const computed = computeCenterAndBounds(json);
+        setBoundary(json);
+        if (computed) {
+          setFarmCoordinates(computed.center);
+          setFincaBounds(computed.bounds);
+        }
+      }
+      setIsLoadingBoundary(false);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
-    fetchBoundaryOnce()
+    fetch("/api/user/copernicus-credentials")
+      .then((r) => (r.ok ? r.json() : null))
       .then((json) => {
         if (cancelled) return;
-        setBoundary(json);
-        if (json) {
-          const { center, bounds } = extractGeometryStats(json);
-          setFarmCoordinates(center);
-          setFincaBounds(bounds ?? undefined);
-        } else {
-          setFarmCoordinates(null);
-          setFincaBounds(undefined);
-        }
+        // Si el user tiene creds O hay fallback env → mapa disponible
+        setIsCopernicusConfigured(
+          Boolean(json?.configured || json?.envFallback),
+        );
       })
       .catch(() => {
-        if (!cancelled) {
-          setBoundary(null);
-          setFarmCoordinates(null);
-          setFincaBounds(undefined);
-        }
+        if (!cancelled) setIsCopernicusConfigured(false);
       })
       .finally(() => {
-        if (!cancelled) {
-          setIsLoadingBoundary(false);
-        }
+        if (!cancelled) setIsCopernicusLoading(false);
       });
-
     return () => {
       cancelled = true;
     };
@@ -141,9 +183,10 @@ export function useSatelliteData() {
     fincaBounds,
     farmCoordinates,
     isLoadingBoundary,
+    isCopernicusConfigured,
+    isCopernicusLoading,
     getWmsUrl: () => WMS_PROXY_URL,
     layerName: config.wmsName,
     layerConfig: config,
-    isConfigured: Boolean(boundary && farmCoordinates),
   };
 }

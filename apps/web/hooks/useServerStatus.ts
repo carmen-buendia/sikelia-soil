@@ -1,14 +1,8 @@
 // apps/web/hooks/useServerStatus.ts
 "use client";
 
+import { ConnectionStatus, SystemStatus } from "@sikelia-soil/core";
 import { useEffect, useState } from "react";
-
-export type ConnectionStatus = "checking" | "online" | "offline";
-
-export interface SystemStatus {
-  sensors: ConnectionStatus;
-  satellite: ConnectionStatus;
-}
 
 const SENSORS_ENDPOINT = process.env.NEXT_PUBLIC_SENSORS_URL;
 const TIMEOUT_MS = 5000;

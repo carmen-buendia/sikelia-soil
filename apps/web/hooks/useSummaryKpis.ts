@@ -3,7 +3,11 @@
 
 import { useMemo } from "react";
 import type { LucideIcon } from "lucide-react";
-import type { DashboardKpi } from "@sikelia-soil/core";
+import type {
+  DashboardKpi,
+  NdviStatus,
+  SatelliteStatPoint,
+} from "@sikelia-soil/core";
 import { useDashboardData } from "@/hooks/useDashboardData";
 import { useFincaSatellite } from "@/hooks/useFincaSatellite";
 import {
@@ -11,14 +15,12 @@ import {
   ndmiToStatus,
   bsiToStatus,
   trend,
-  type NdviStatus,
-  type SatelliteStatPoint,
 } from "@/hooks/useSatelliteStats";
 import {
   formatSceneDate,
   getIcon,
   getKpiLabels,
-  type KpiLabel,
+  KpiLabel,
 } from "@/lib/dashboard/kpiHelpers";
 
 type TrendResult = { delta: number; direction: "up" | "down" | "flat" } | null;
@@ -41,34 +43,67 @@ interface SatelliteInfo {
   trend: TrendResult;
 }
 
+/** Coacciona a número: number, string numérico o array de 1 elemento. */
+function toNum(v: unknown): number | null {
+  if (typeof v === "number" && Number.isFinite(v)) return v;
+  if (typeof v === "string") {
+    const n = parseFloat(v);
+    return Number.isFinite(n) ? n : null;
+  }
+  if (Array.isArray(v) && v.length > 0) return toNum(v[0]);
+  return null;
+}
+
+/** Normaliza un punto de serie para garantizar mean/min/max/stDev numéricos. */
+function normalizePoint(p: unknown): SatelliteStatPoint | null {
+  if (!p || typeof p !== "object") return null;
+  const src = p as Record<string, unknown>;
+  const mean = toNum(src.mean);
+  if (mean == null) return null;
+  return {
+    from: typeof src.from === "string" ? src.from : "",
+    to: typeof src.to === "string" ? src.to : "",
+    mean,
+    min: toNum(src.min) ?? mean,
+    max: toNum(src.max) ?? mean,
+    stDev: toNum(src.stDev) ?? 0,
+  };
+}
+
 /**
  * Construye la fila de KPIs del Panel combinando:
  *  - SHI / humedad / carbono de useDashboardData (real o null)
  *  - NDVI / NDMI / BSI de Sentinel-2 (Copernicus)
- *
- * Cada KPI sale enriquecido con label, icono, subtexto, status y trend
- * para que el componente solo tenga que pintarlo.
  */
 export function useSummaryKpis(): KpiDisplay[] {
   const { kpis: dashboardKpis } = useDashboardData();
   const { latest, previous, loading } = useFincaSatellite(12);
 
   return useMemo(() => {
+    // Normalizamos una vez por render — todo lo de abajo consume ya números
+    const ndviPoint = normalizePoint(latest.NDVI);
+    const ndmiPoint = normalizePoint(latest.NDMI);
+    const bsiPoint = normalizePoint(latest.BSI);
+
+    const prevNdvi = normalizePoint(previous.NDVI);
+    const prevNdmi = normalizePoint(previous.NDMI);
+    const prevBsi = normalizePoint(previous.BSI);
+
     const satelliteMap: Record<string, SatelliteInfo> = {
       "kpi-ndvi": {
-        latest: latest.NDVI,
-        status: ndviToStatus(latest.NDVI?.mean),
-        trend: trend(latest.NDVI, previous.NDVI),
+        latest: ndviPoint,
+        status: ndviToStatus(ndviPoint?.mean),
+        trend: trend(ndviPoint, prevNdvi),
       },
       "kpi-ndmi": {
-        latest: latest.NDMI,
-        status: ndmiToStatus(latest.NDMI?.mean),
-        trend: trend(latest.NDMI, previous.NDMI),
+        latest: ndmiPoint,
+        status: ndmiToStatus(ndmiPoint?.mean),
+        trend: trend(ndmiPoint, prevNdmi),
       },
       "kpi-bsi": {
-        latest: latest.BSI,
-        status: bsiToStatus(latest.BSI?.mean),
-        trend: trend(latest.BSI, previous.BSI),
+        latest: bsiPoint,
+        status: bsiToStatus(bsiPoint?.mean),
+        trend: trend(bsiPoint, prevBsi),
       },
     };
 
@@ -78,17 +113,17 @@ export function useSummaryKpis(): KpiDisplay[] {
     const satelliteKpis: DashboardKpi[] = [
       {
         id: "kpi-ndvi",
-        value: latest.NDVI ? latest.NDVI.mean.toFixed(2) : "—",
+        value: ndviPoint ? ndviPoint.mean.toFixed(2) : "—",
         icon: "leaf",
       },
       {
         id: "kpi-ndmi",
-        value: latest.NDMI ? latest.NDMI.mean.toFixed(2) : "—",
+        value: ndmiPoint ? ndmiPoint.mean.toFixed(2) : "—",
         icon: "droplet",
       },
       {
         id: "kpi-bsi",
-        value: latest.BSI ? latest.BSI.mean.toFixed(2) : "—",
+        value: bsiPoint ? bsiPoint.mean.toFixed(2) : "—",
         icon: "leaf",
       },
     ];

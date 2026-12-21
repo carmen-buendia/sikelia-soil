@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import { MapPin, Save, Check } from "lucide-react";
 import { Button, DataCard } from "@sikelia-soil/ui";
 import { invalidateBoundaryCache } from "@/hooks/useSatelliteData";
-import { invalidateStatsCache } from "@/hooks/useSatelliteStats";
+import { invalidateAllClientCaches } from "@/lib/cache/clientCacheRegistry";
 
 function buildPolygonFromCenter(
   lat: number,
@@ -123,7 +123,7 @@ export function FarmBoundarySettings() {
       }
 
       invalidateBoundaryCache();
-      invalidateStatsCache();
+      invalidateAllClientCaches();
       setStatus({
         type: "success",
         message:

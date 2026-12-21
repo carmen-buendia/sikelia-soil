@@ -1,8 +1,4 @@
-import {
-  type EngineContext,
-  type EngineEvidence,
-  getLocale,
-} from "@sikelia-soil/core";
+import { getLocale, SystemStatusCardProps } from "@sikelia-soil/core";
 import {
   ENGINE_STATE_THEME,
   SOURCE_META,
@@ -16,27 +12,23 @@ import {
   AlertCircle,
   AlertTriangle,
   ArrowRight,
+  BookOpen,
   Brain,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   HelpCircle,
+  Satellite,
   Sparkles,
   XCircle,
 } from "lucide-react";
 import { Button, DataCard } from "@sikelia-soil/ui";
-import { EngineOutput } from "@isola-node/rule-engine";
-
-interface SystemStatusCardProps {
-  output: EngineOutput;
-  context: EngineContext;
-  evidence?: EngineEvidence;
-}
 
 export function SystemStatusCard({
   output,
   context,
   evidence,
+  learningMeta,
 }: SystemStatusCardProps) {
   const [whyOpen, setWhyOpen] = useState(false);
   const stateStyle = ENGINE_STATE_THEME[output.state];
@@ -53,6 +45,16 @@ export function SystemStatusCard({
 
   const confidencePct = Math.round(output.confidence * 100);
   const moreRulesCount = output.firedRules.length - 4;
+
+  // Detecta si en las fuentes usadas o reglas disparadas ya participa el cuaderno de campo
+  const hasFieldEngine =
+    (learningMeta?.bioindicatorCount ?? 0) > 0 ||
+    output.sourcesUsed.some(
+      (s) =>
+        s.toLowerCase().includes("field") ||
+        s.toLowerCase().includes("bio") ||
+        s.toLowerCase().includes("journal"),
+    );
 
   const getIconColor = () => {
     switch (output.state) {
@@ -249,12 +251,32 @@ export function SystemStatusCard({
         </div>
       )}
 
-      {/* AUTO-LEARNING FOOTER */}
-      <div className="px-6 py-3 bg-ink/5 flex items-center gap-2">
-        <Brain className="w-3.5 h-3.5 text-chloro" />
-        <span className="font-mono text-[10px] uppercase tracking-widest text-ink/60">
-          {locale.systemStatus.autoLearning}
-        </span>
+      {/* AUTO-LEARNING & DUAL ENGINE FOOTER */}
+      <div className="px-6 py-3 bg-ink/5 border-t border-ink/10 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <Brain className="w-3.5 h-3.5 text-chloro shrink-0" />
+          <span className="font-mono text-[10px] uppercase tracking-widest text-ink/70">
+            {hasFieldEngine
+              ? `${locale.systemStatus.autoLearning} · ${learningMeta?.calibratedCycles ?? 1} ciclos calibrados`
+              : "Motor 2 (Bioindicadores) pendiente de registros en cuaderno"}
+          </span>
+        </div>
+        <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-paper border border-ink/15 text-ink/70">
+            <Satellite className="w-3 h-3 text-chloro" />
+            M1: Teledetección
+          </span>
+          <span
+            className={`inline-flex items-center gap-1 px-2 py-0.5 border ${
+              hasFieldEngine
+                ? "bg-chloro/10 border-chloro/30 text-chloro font-bold"
+                : "bg-amber-500/10 border-amber-500/30 text-amber-800"
+            }`}
+          >
+            <BookOpen className="w-3 h-3" />
+            M2: Campo ({learningMeta?.bioindicatorCount ?? 0})
+          </span>
+        </div>
       </div>
     </DataCard>
   );

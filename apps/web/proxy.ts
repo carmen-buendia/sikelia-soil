@@ -8,25 +8,35 @@ export default async function proxy(request: NextRequest) {
   const session = token ? await verifySession(token) : null;
   const { pathname } = request.nextUrl;
 
+  // Pasar el pathname a los server components vía header
+  const withPathname = (res: NextResponse) => {
+    res.headers.set("x-pathname", pathname);
+    return res;
+  };
+
   if (pathname === "/") {
     if (session) {
-      return NextResponse.redirect(new URL("/dashboard", request.url));
+      return withPathname(
+        NextResponse.redirect(new URL("/dashboard", request.url)),
+      );
     }
-    return NextResponse.next();
+    return withPathname(NextResponse.next());
   }
 
   if (pathname.startsWith("/login") || pathname.startsWith("/register")) {
     if (session) {
-      return NextResponse.redirect(new URL("/dashboard", request.url));
+      return withPathname(
+        NextResponse.redirect(new URL("/dashboard", request.url)),
+      );
     }
-    return NextResponse.next();
+    return withPathname(NextResponse.next());
   }
 
   if (!session) {
-    return NextResponse.redirect(new URL("/login", request.url));
+    return withPathname(NextResponse.redirect(new URL("/login", request.url)));
   }
 
-  return NextResponse.next();
+  return withPathname(NextResponse.next());
 }
 
 export const config = {

@@ -26,5 +26,5 @@ export async function register(formData: FormData) {
     redirect("/register?error=unknown");
   }
 
-  redirect("/login?registered=true");
+  redirect("/onboarding");
 }
