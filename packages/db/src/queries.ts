@@ -248,3 +248,80 @@ export async function markCopernicusCredsUsed(userId: string) {
     .set({ lastUsedAt: new Date().toISOString() })
     .where(eq(userCopernicusCredentials.userId, userId));
 }
+
+// packages/db/src/queries.ts — añadir al final
+
+/**
+ * Devuelve TODAS las fincas del usuario:
+ *  - las que posee (ownerId = userId)
+ *  - las que tiene como miembro activo (memberships)
+ * Deduplicadas por id.
+ */
+export async function getFarmsByUserId(userId: string) {
+  const db = await createDb();
+
+  const owned = await db
+    .select()
+    .from(farms)
+    .where(and(eq(farms.ownerId, userId), isNull(farms.deletedAt)));
+
+  const memberFarms = await db
+    .select({
+      id: farms.id,
+      ownerId: farms.ownerId,
+      name: farms.name,
+      boundaryGeoJson: farms.boundaryGeoJson,
+      createdAt: farms.createdAt,
+      updatedAt: farms.updatedAt,
+      deletedAt: farms.deletedAt,
+    })
+    .from(farms)
+    .innerJoin(memberships, eq(farms.id, memberships.farmId))
+    .where(
+      and(
+        eq(memberships.userId, userId),
+        eq(memberships.status, "active"),
+        isNull(farms.deletedAt),
+      ),
+    );
+
+  const map = new Map<string, (typeof owned)[number]>();
+  for (const f of [...owned, ...memberFarms]) map.set(f.id, f);
+  return Array.from(map.values());
+}
+
+/**
+ * Crea una finca nueva. NO toca las existentes (a diferencia de
+ * upsertFarmBoundary, que actualiza la activa).
+ */
+export async function createFarm(
+  userId: string,
+  farmName: string,
+  boundaryGeoJson: unknown,
+) {
+  const db = await createDb();
+  const now = new Date().toISOString();
+  const farmId = randomUUID();
+
+  await db.insert(farms).values({
+    id: farmId,
+    ownerId: userId,
+    name: farmName || "Mi Finca",
+    boundaryGeoJson,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  await db.insert(memberships).values({
+    id: randomUUID(),
+    userId,
+    farmId,
+    role: "owner",
+    status: "active",
+    acceptedAt: now,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  return farmId;
+}

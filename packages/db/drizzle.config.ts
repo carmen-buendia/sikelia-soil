@@ -39,7 +39,6 @@ if (!envLoadedFrom) {
   process.exit(1);
 }
 
-console.log(`✅ Env cargado desde: ${envLoadedFrom}`);
 
 const required = ["TURSO_DATABASE_URL", "TURSO_AUTH_TOKEN"];
 const missing = required.filter((k) => !process.env[k]);
