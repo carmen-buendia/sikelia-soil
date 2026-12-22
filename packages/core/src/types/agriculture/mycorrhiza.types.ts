@@ -1,4 +1,3 @@
-// packages/core/src/types/mycorrhiza.types.ts
 
 // ============================================================================
 // Mycorrhizal network types — SikeliaSoil

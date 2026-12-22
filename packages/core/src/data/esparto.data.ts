@@ -3,7 +3,7 @@
 // Reemplazar por hook useEspartoData() cuando IoT/Data Cube estén listos
 // ============================================================================
 
-import type { SymbiosisInput } from "../types/symbiosis.types";
+import type { SymbiosisInput } from "../types/agriculture/symbiosis.types";
 
 export type EspartoKpi = {
   key: "moisture" | "temperature" | "light" | "wind";

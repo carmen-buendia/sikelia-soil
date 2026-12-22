@@ -1,4 +1,4 @@
-// packages/core/src/types/zone.ts
+// Shared zone data types.
 
 export type ZoneStatus = "healthy" | "attention" | "alert";
 

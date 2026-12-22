@@ -34,6 +34,8 @@ The app runs at `http://localhost:3000`.
 ## Environment
 
 Create `apps/web/.env.local` and configure the database URL, optional database
-token, and `AUTH_SECRET` (at least 32 characters). Add Copernicus and shared
-rate-limit service credentials when those integrations are enabled. Keep
-secrets out of source control.
+token, and `AUTH_SECRET` (at least 32 characters). Configure shared rate-limit
+credentials (`UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`, or
+`KV_REST_API_URL` and `KV_REST_API_TOKEN`) in production; login attempts fail
+closed if the shared store is unavailable. Add Copernicus credentials when
+that integration is enabled. Keep secrets out of source control.

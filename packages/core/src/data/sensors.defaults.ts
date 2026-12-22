@@ -8,7 +8,7 @@
 import type {
   RecommendationRuleInput,
   RecommendationCropType,
-} from "../types/recommendation.types";
+} from "../types/decision-support/recommendation.types";
 
 // ----------------------------------------------------------------------------
 // Mapeo plot id → cropType

@@ -156,22 +156,50 @@ export async function upsertFarmBoundary(
   userId: string,
   boundaryGeoJson: unknown,
   farmName = "Mi Finca",
-) {
+): Promise<string | null> {
   const db = await createDb();
   const now = new Date().toISOString();
 
-  const existing = await getFarmByUserId(userId);
+  const owned = await db
+    .select({ id: farms.id })
+    .from(farms)
+    .where(and(eq(farms.ownerId, userId), isNull(farms.deletedAt)))
+    .limit(1);
 
-  if (existing) {
+  let existingFarmId = owned[0]?.id;
+
+  if (!existingFarmId) {
+    const memberFarm = await db
+      .select({ id: farms.id, role: memberships.role })
+      .from(farms)
+      .innerJoin(memberships, eq(farms.id, memberships.farmId))
+      .where(
+        and(
+          eq(memberships.userId, userId),
+          eq(memberships.status, "active"),
+          isNull(farms.deletedAt),
+        ),
+      )
+      .limit(1);
+
+    if (memberFarm[0]) {
+      if (!["owner", "manager", "worker"].includes(memberFarm[0].role)) {
+        return null;
+      }
+      existingFarmId = memberFarm[0].id;
+    }
+  }
+
+  if (existingFarmId) {
     await db
       .update(farms)
       .set({
         boundaryGeoJson,
         updatedAt: now,
       })
-      .where(eq(farms.id, existing.id));
+      .where(eq(farms.id, existingFarmId));
 
-    return existing.id;
+    return existingFarmId;
   }
 
   const farmId = randomUUID();

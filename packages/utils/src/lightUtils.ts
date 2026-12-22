@@ -1,8 +1,6 @@
-import { DashboardRecommendation } from "@sikelia-soil/core";
-
 export const getLightRecommendations = (
   light: number,
-): DashboardRecommendation => {
+) => {
   if (light < 30) {
     return {
       text: "Muy poca luz. Considera trasladar plantas o usar luces de cultivo.",

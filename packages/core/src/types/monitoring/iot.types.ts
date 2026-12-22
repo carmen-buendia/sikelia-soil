@@ -1,5 +1,3 @@
-// packages/core/src/types/iot.types.ts
-
 // ============================================================================
 // SikeliaSoil — IoT layer
 // ----------------------------------------------------------------------------
@@ -11,7 +9,7 @@
 //   - Quality flags on every reading (for filtering in analysis)
 // ============================================================================
 
-import type { GeoFix } from "./spatial.types";
+import type { GeoFix } from "../agriculture/spatial.types";
 
 // ----------------------------------------------------------------------------
 // Protocols & device classes

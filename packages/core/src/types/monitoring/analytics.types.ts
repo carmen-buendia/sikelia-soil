@@ -1,4 +1,4 @@
-import { SystemTemplate } from "./crop-system.types";
+import type { SystemTemplate } from "../agriculture/crop-system.types";
 
 export interface AnalyticsRow {
   id: string;

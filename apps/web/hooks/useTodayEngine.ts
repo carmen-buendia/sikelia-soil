@@ -6,7 +6,6 @@ import {
   ENGINE_CONTEXT_DEFAULT,
   type EngineContext,
   type EngineEvidence,
-  type FieldLearningMeta,
 } from "@sikelia-soil/core";
 import { decide } from "@isola-node/rule-engine";
 import type {
@@ -19,6 +18,7 @@ import { useFincaSatellite } from "./useFincaSatellite";
 import { useFarm } from "./useFarm";
 import { buildEngineEvidence } from "@/lib/buildEngineEvidence";
 import { useTranslations } from "@/i18n/LocaleProvider";
+import type { FieldLearningMeta } from "@/types/engine.types";
 
 export interface BioindicatorEntry {
   id: string;

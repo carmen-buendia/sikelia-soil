@@ -6,7 +6,7 @@ import type {
   GroundCoverTab,
   MonitoringChartConfig,
   MonitoringKey,
-} from "../types/groundCover.types";
+} from "../types/agriculture/ground-cover.types";
 
 // ============================================================================
 // Info Section

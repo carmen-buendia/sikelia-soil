@@ -10,6 +10,7 @@ export async function checkLoginRateLimit(email: string, clientIp?: string) {
     key: `auth:login:account:${emailKey}`,
     max: 10,
     windowMs: LOGIN_WINDOW_MS,
+    requireShared: process.env.NODE_ENV === "production",
   });
 
   if (!accountLimit.allowed || !clientIp) return accountLimit;
@@ -18,5 +19,6 @@ export async function checkLoginRateLimit(email: string, clientIp?: string) {
     key: `auth:login:ip:${clientIp}`,
     max: 60,
     windowMs: LOGIN_WINDOW_MS,
+    requireShared: process.env.NODE_ENV === "production",
   });
 }

@@ -12,17 +12,20 @@ jobs:
 
     steps:
       - name: Checkout SikeliaSoil
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
       - name: Checkout Isola-Node Protocol
         run: |
-          git clone https://github.com/carmen-buendia/isola-node-protocol.git ../isola-node-protocol
+          git init ../isola-node-protocol
+          git -C ../isola-node-protocol remote add origin https://github.com/carmen-buendia/isola-node-protocol.git
+          git -C ../isola-node-protocol fetch --depth 1 origin ff863b2e58244b0ffef0ef08690fa3914367fbcb
+          git -C ../isola-node-protocol checkout --detach FETCH_HEAD
 
       - name: Install pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@41ff72655975bd51cab0327fa583b6e92b6d3061
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "20"
           cache: "pnpm"

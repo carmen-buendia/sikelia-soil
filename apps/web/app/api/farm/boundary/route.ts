@@ -54,6 +54,10 @@ export async function POST(req: NextRequest) {
     body.name?.trim() || "Mi Finca",
   );
 
+  if (!farmId) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
   return NextResponse.json(
     { ok: true, farmId },
     { status: 200, headers: { "Cache-Control": "private, no-store" } },
