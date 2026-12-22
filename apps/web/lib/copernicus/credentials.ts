@@ -14,7 +14,6 @@ export interface CopernicusCreds {
 
 export async function resolveCopernicusCreds(
   userId: string,
-  _email?: string,
 ): Promise<CopernicusCreds | null> {
   try {
     const row = await getCopernicusCredentialsByUserId(userId);

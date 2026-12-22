@@ -20,7 +20,11 @@ export const ui = {
     errors: {
       invalidCredentials: "Email o contraseña incorrectos.",
       missingFields: "Por favor, rellena todos los campos.",
+      rateLimited:
+        "Demasiados intentos de inicio de sesión. Espera 15 minutos antes de volver a intentarlo.",
       unknown: "Ha ocurrido un error inesperado.",
+      weakPassword:
+        "La contraseña debe tener al menos 12 caracteres y no superar el límite admitido.",
       userExists:
         "Este email ya está registrado. Por favor, ve a Iniciar Sesión.",
     },
@@ -86,6 +90,20 @@ export const ui = {
       title: "Estado de sensores",
     },
     subtitle: "Ajusta las preferencias de tu huerto sintrópico",
+    farmTab: "Parcela",
+    backToDashboard: "Volver al dashboard",
+    saved: "¡Guardado!",
+    languages: {
+      es: "Español",
+      it: "Italiano",
+      en: "English",
+    },
+    accountPlaceholders: {
+      name: "Tu nombre",
+      email: "tu@email.com",
+      phone: "+34 000 000 000",
+      location: "Sicilia, Italia",
+    },
     tabs: {
       account: "Cuenta",
       alerts: "Alertas",
@@ -252,6 +270,38 @@ export const ui = {
     title: "Notificaciones",
   },
 
+  onboarding: {
+    defaultParcelName: "Mi Finca",
+    saveError: "No se pudo guardar",
+    parcelSaveError: "No se pudo guardar la parcela",
+    loading: "Comprobando tu cuenta…",
+    title: "Bienvenido a SikeliaSoil",
+    description:
+      "En 2 pasos tendrás tu cuenta lista para monitorizar tu suelo con datos satelitales reales.",
+    stepCopernicus: "Conectar Copernicus",
+    stepParcel: "Definir parcela",
+    connectedTitle: "Copernicus conectado ✓",
+    connectedDescription:
+      "Puedes cambiar tus credenciales cuando quieras desde Configuración.",
+    connectTitle: "Conecta tu cuenta Copernicus",
+    connectDescription:
+      "Gratis, tarda ~1 min. Cada usuario usa su propia cuenta: tu privacidad y tu cuota son solo tuyas.",
+    invalidCoordinates: "Introduce coordenadas válidas",
+    saving: "Guardando…",
+    saveAndContinue: "Guardar y continuar",
+    parcelTitle: "Define tu parcela",
+    parcelDescription:
+      "Copernicus usará este perímetro para darte los índices de vegetación y humedad de tu finca.",
+    name: "Nombre",
+    latitude: "Latitud",
+    longitude: "Longitud",
+    radius: "Radio (m)",
+    saveAndStart: "Guardar y empezar",
+    pasteGeoJson: "Pegar GeoJSON en su lugar",
+    doneTitle: "¡Todo listo!",
+    redirecting: "Redirigiendo a tu panel…",
+  },
+
   recommendations: {
     action: "Acción recomendada",
     all: "Todos",
@@ -272,6 +322,16 @@ export const ui = {
     water: "Agua",
   },
 
+  zoneCard: {
+    lastObservation: "Últ. observación",
+    organicCarbon: "COS",
+    statusAlert: "Alerta",
+    statusAttention: "Atención",
+    statusHealthy: "Saludable",
+    statusUnknown: "Sin estado",
+    water: "Agua",
+  },
+
   soilHealthTabs: {
     bioindicators: "Bioindicadores",
     networks: "Redes",
@@ -283,7 +343,37 @@ export const ui = {
     empty: "Sin datos disponibles",
     error: "Ha ocurrido un error",
     loading: "Cargando…",
+    noScenes: "Sin escenas recientes",
     offline: "Sin conexión",
+    pendingSensorSample: "Pendiente sensor / muestra",
+    farmBoundaryLoading: "Cargando perímetro de la finca…",
+    noFarmConfigured: "Sin parcela configurada",
+    noFarmCoordinates:
+      "Aún no has añadido las coordenadas de tu terreno. Por privacidad, cada cuenta muestra únicamente su propia finca.",
+    configureFarm: "Configurar parcela en mi perfil",
+  },
+
+  satelliteBlock: {
+    alert: "Alerta",
+    attention: "Atención",
+    healthy: "Saludable",
+    loading: "Cargando datos satelitales…",
+    noDataError: "Sin datos: no se pudo consultar Sentinel-2.",
+    noScenes: "Sin escenas recientes.",
+    retry: "Reintentar",
+    scene: "Escena",
+    scopeNote:
+      "Valores medios sobre el polígono de la finca. El índice por sistema llegará cuando cada sistema tenga su propio contorno en el CRUD.",
+    title: "Sentinel-2 · Última escena",
+    hints: {
+      ndvi: "vigor",
+      ndmi: "humedad",
+      bsi: "suelo desnudo",
+    },
+    range: {
+      min: "mín",
+      max: "máx",
+    },
   },
 
   symbiosis: {

@@ -2,25 +2,16 @@
 "use client";
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { LoginIllustration, type LoginIllustrationId } from "./LoginIllustrations";
-
-export interface LoginSlide {
-  art: LoginIllustrationId;
-  /** Descripción de la ilustración para lectores de pantalla. */
-  alt: string;
-  text: string;
-  label: string;
-}
+import { LoginIllustration } from "./LoginIllustrations";
+import type {
+  LoginCarouselLabels,
+  LoginSlide,
+} from "@/types/auth.types";
 
 interface LoginCarouselProps {
   slides: readonly LoginSlide[];
   /** Texto accesible del carrusel y de los controles. */
-  labels: {
-    region: string;
-    goTo: string; // "Ir a la diapositiva {n}"
-    pause: string;
-    play: string;
-  };
+  labels: LoginCarouselLabels;
   intervalMs?: number;
 }
 

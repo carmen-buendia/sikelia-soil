@@ -4,14 +4,13 @@
 import { Carrot, Recycle } from "lucide-react";
 import { SoilChart, SOIL_COLORS } from "@/components/features/shared";
 import { DataCard } from "@sikelia-soil/ui";
-import { getLocale } from "@sikelia-soil/core";
 import type { CropSystem } from "@sikelia-soil/core";
-
-const locale = getLocale("es");
-const mixedContent = locale.content.cropsPage.mixed;
-const sharedContent = locale.content.cropsPage.shared;
+import { useTranslations } from "@/i18n/LocaleProvider";
 
 export function MixedRenderer({ system }: { system: CropSystem }) {
+  const locale = useTranslations();
+  const mixedContent = locale.content.cropsPage.mixed;
+  const sharedContent = locale.content.cropsPage.shared;
   const subCrops = system.subCrops ?? [];
 
   const compostDescription = mixedContent.compostDesc

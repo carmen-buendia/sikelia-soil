@@ -6,13 +6,11 @@ import { ArrowRight } from "lucide-react";
 import { calculateSymbiosisScore } from "@sikelia-soil/utils";
 import { SymbiosisCard } from "@/components/features/shared";
 import type { CropSystem } from "@sikelia-soil/core";
-import { getLocale } from "@sikelia-soil/core";
 import { DataCard } from "@sikelia-soil/ui";
-
-const locale = getLocale("es");
-const summaryContent = locale.content.soilHealthTabs.summary;
+import { useTranslations } from "@/i18n/LocaleProvider";
 
 export function SoilHealthSummary({ systems }: { systems: CropSystem[] }) {
+  const summaryContent = useTranslations().content.soilHealthTabs.summary;
   const totalSystems = systems.length;
 
   if (totalSystems === 0) {

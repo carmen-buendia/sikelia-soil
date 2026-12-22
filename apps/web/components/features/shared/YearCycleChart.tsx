@@ -43,24 +43,24 @@ export function YearCycleChart({
           {
             name: "Crecimiento vegetal",
             data: data.growth,
-            color: SOIL_COLORS.olive,
+            color: SOIL_COLORS.chloro,
             type: "area",
           },
           {
             name: "Actividad micorrícica",
             data: data.mycorrhiza,
-            color: SOIL_COLORS.green,
+            color: SOIL_COLORS.blue,
           },
           {
             name: "Cosecha",
             data: data.harvest,
-            color: SOIL_COLORS.wheat,
+            color: SOIL_COLORS.solar,
             type: "column",
           },
           {
             name: "Ventana de setas",
             data: data.mushroom,
-            color: SOIL_COLORS.terracotta,
+            color: SOIL_COLORS.red,
             type: "column",
           },
         ]}

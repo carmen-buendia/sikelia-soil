@@ -217,9 +217,6 @@ export const MONITORING_ZONES: MonitoringZone[] = [
   },
 ];
 
-/** @deprecated Usar MONITORING_ZONES */
-export const CULTIVATION_ZONES = MONITORING_ZONES;
-
 // ============================================================================
 // CONTAMINACIÓN HISTÓRICA Y BIORREMEDIACIÓN
 // ----------------------------------------------------------------------------

@@ -3,13 +3,10 @@
 
 import { Zap, Activity } from "lucide-react";
 import type { RecommendationItem } from "@sikelia-soil/core";
-import { getLocale } from "@sikelia-soil/core";
 import { Button, DataCard } from "@sikelia-soil/ui";
 import { PRIORITY_STYLES } from "@/config/recommendation.styles";
 import { RECOMMENDATION_ICONS } from "@/config/icon-map";
-
-const locale = getLocale("es");
-const recommendationsContent = locale.ui.recommendations;
+import { useTranslations } from "@/i18n/LocaleProvider";
 
 interface RecommendationCardProps {
   recommendation: RecommendationItem;
@@ -22,6 +19,7 @@ export function RecommendationCard({
   onAction,
   highlightId,
 }: RecommendationCardProps) {
+  const recommendationsContent = useTranslations().ui.recommendations;
   const Icon = RECOMMENDATION_ICONS[recommendation.category] || Activity;
   const isHighlighted = recommendation.id === highlightId;
   const style = PRIORITY_STYLES[recommendation.priority];

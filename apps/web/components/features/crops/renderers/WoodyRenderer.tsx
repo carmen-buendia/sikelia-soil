@@ -4,14 +4,13 @@
 import { Droplets, Thermometer, TreeDeciduous } from "lucide-react";
 import { SoilChart, SOIL_COLORS } from "@/components/features/shared";
 import { DataCard } from "@sikelia-soil/ui";
-import { getLocale } from "@sikelia-soil/core";
 import type { CropSystem } from "@sikelia-soil/core";
-
-const locale = getLocale("es");
-const woodyContent = locale.content.cropsPage.woody;
-const sharedContent = locale.content.cropsPage.shared;
+import { useTranslations } from "@/i18n/LocaleProvider";
 
 export function WoodyRenderer({ system }: { system: CropSystem }) {
+  const locale = useTranslations();
+  const woodyContent = locale.content.cropsPage.woody;
+  const sharedContent = locale.content.cropsPage.shared;
   const subCrops = system.subCrops ?? [];
 
   const parcelsCountLabel = woodyContent.parcelsCount.replace(

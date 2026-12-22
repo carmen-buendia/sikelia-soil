@@ -4,16 +4,18 @@
 import { Brain } from "lucide-react";
 import { VOTE_DOT_COLOR, weightTextColor } from "@/config/engine.styles";
 import { WhyPanelProps } from "@sikelia-soil/core";
+import { useTranslations } from "@/i18n/LocaleProvider";
 
 export function WhyPanel({ output }: WhyPanelProps) {
   const winner = output.state;
+  const content = useTranslations().systemStatus.whyPanel;
 
   return (
     <div className="px-5 py-4 space-y-5 bg-paper/50">
       <div>
         <h4 className="font-mono text-xs font-bold text-ink/80 uppercase tracking-widest mb-3 flex items-center gap-2">
           <Brain className="w-3.5 h-3.5 text-chloro" />
-          Reglas activadas ({output.firedRules.length})
+          {content.activeRules} ({output.firedRules.length})
         </h4>
         <div className="space-y-1.5">
           {output.firedRules.map((r) => {
@@ -34,7 +36,7 @@ export function WhyPanel({ output }: WhyPanelProps) {
                   {r.ruleId}
                 </code>
                 <span className="flex-1 text-ink/50 font-mono text-[10px] uppercase">
-                  vota {r.vote}
+                  {content.vote} {r.vote}
                 </span>
                 <span
                   className={`font-mono font-bold ${weightTextColor(r.weight)}`}
@@ -50,7 +52,7 @@ export function WhyPanel({ output }: WhyPanelProps) {
       {output.conflicts.length > 0 && (
         <div>
           <h4 className="font-mono text-xs font-bold text-amber-800 uppercase tracking-widest mb-3">
-            Fuentes en desacuerdo
+            {content.conflictingSources}
           </h4>
           {output.conflicts.map((c, i) => (
             <div
@@ -62,7 +64,7 @@ export function WhyPanel({ output }: WhyPanelProps) {
               </div>
               <div className="text-[11px] opacity-80 mb-2">{c.description}</div>
               <div className="text-[10px] font-mono uppercase tracking-wider opacity-60">
-                Resolución: {c.resolution}
+                {content.resolution}: {c.resolution}
               </div>
             </div>
           ))}
@@ -71,10 +73,11 @@ export function WhyPanel({ output }: WhyPanelProps) {
 
       <div className="flex items-center justify-between font-mono text-[10px] text-ink/50 pt-3 border-t border-border">
         <span>
-          Motor: <code className="text-ink/70">{output.ruleVersion}</code>
+          {content.engine}:{" "}
+          <code className="text-ink/70">{output.ruleVersion}</code>
         </span>
         <span>
-          Fuentes: {output.sourcesUsed.length} · Reglas:{" "}
+          {content.sources}: {output.sourcesUsed.length} · {content.rules}:{" "}
           {output.firedRules.length}
         </span>
       </div>

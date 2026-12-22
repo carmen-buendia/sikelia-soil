@@ -60,7 +60,7 @@ export interface Mushroom {
 }
 
 // ----------------------------------------------------------------------------
-// Monitoring zone (antes CultivationZone)
+// Monitoring zone
 // ----------------------------------------------------------------------------
 
 export type MushroomStage = "growth" | "fruiting" | "harvest";
@@ -95,13 +95,6 @@ export interface MonitoringZone {
   harvestIn?: string;
   status: MushroomStatus;
 }
-
-// ----------------------------------------------------------------------------
-// Alias retrocompatible (evita romper imports existentes)
-// ----------------------------------------------------------------------------
-
-/** @deprecated Usar MonitoringZone */
-export type CultivationZone = MonitoringZone;
 
 // ============================================================================
 // Contaminación histórica y biorremediación

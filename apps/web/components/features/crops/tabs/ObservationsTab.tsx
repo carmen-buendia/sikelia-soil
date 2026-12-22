@@ -3,11 +3,9 @@
 
 import { CheckCircle2, AlertTriangle, Info } from "lucide-react";
 import { DataCard } from "@sikelia-soil/ui";
-import { getLocale } from "@sikelia-soil/core";
 import { useAllObservations } from "@/hooks/useAllObservations";
-
-const locale = getLocale("es");
-const observationsContent = locale.content.cropsPage.observations;
+import { formatObservationDate } from "./observations.utils";
+import { useLocale, useTranslations } from "@/i18n/LocaleProvider";
 
 const LEVEL_ICON = {
   success: CheckCircle2,
@@ -21,12 +19,9 @@ const LEVEL_STYLE = {
   info: "bg-ink/5 border-ink/15 text-ink/70",
 } as const;
 
-function formatObservationDate(dateString?: string): string {
-  if (!dateString) return "—";
-  return new Date(dateString).toLocaleDateString("es-IT");
-}
-
 export function ObservationsTab() {
+  const language = useLocale();
+  const observationsContent = useTranslations().content.cropsPage.observations;
   const observations = useAllObservations();
 
   if (observations.length === 0) {
@@ -70,7 +65,7 @@ export function ObservationsTab() {
                   <p className="font-sans text-sm text-ink">{obs.text}</p>
                   <p className="font-mono text-[10px] text-ink/50 mt-1 uppercase tracking-wider">
                     {obs.meta?.source || "—"} ·{" "}
-                    {formatObservationDate(obs.meta?.date)}
+                    {formatObservationDate(obs.meta?.date, language)}
                   </p>
                 </div>
               </li>

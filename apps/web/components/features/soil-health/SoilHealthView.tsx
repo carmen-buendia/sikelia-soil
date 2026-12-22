@@ -2,7 +2,6 @@
 "use client";
 
 import { useState } from "react";
-import { getLocale } from "@sikelia-soil/core";
 import { useCropSystemsContext } from "@/components/features/crops/CropSystemsProvider";
 import {
   SoilHealthSummary,
@@ -11,22 +10,18 @@ import {
   BioindicatorsTab,
 } from "./tabs";
 import { Button } from "@sikelia-soil/ui";
-
-type TabId = "summary" | "remediation" | "networks" | "bioindicators";
-
-const locale = getLocale("es");
-const soilHealthContent = locale.content.soilHealth;
-const tabsContent = locale.ui.soilHealthTabs;
-
-const TABS: { id: TabId; label: string; icon: string }[] = [
-  { id: "summary", label: tabsContent.summary, icon: "🌱" },
-  { id: "remediation", label: tabsContent.remediation, icon: "♻️" },
-  { id: "networks", label: tabsContent.networks, icon: "🔬" },
-  { id: "bioindicators", label: tabsContent.bioindicators, icon: "🍄" },
-];
+import {
+  SOIL_HEALTH_TABS,
+  type SoilHealthTabId,
+} from "./soil-health-page.config";
+import { useTranslations } from "@/i18n/LocaleProvider";
 
 export function SoilHealthView() {
-  const [activeTab, setActiveTab] = useState<TabId>("summary");
+  const locale = useTranslations();
+  const soilHealthContent = locale.content.soilHealth;
+  const tabsContent = locale.ui.soilHealthTabs;
+  const [activeTab, setActiveTab] =
+    useState<SoilHealthTabId>("summary");
   const { systems } = useCropSystemsContext();
 
   return (
@@ -51,7 +46,7 @@ export function SoilHealthView() {
       </div>
 
       <div className="flex flex-wrap gap-0 border-b border-ink/20">
-        {TABS.map((tab) => {
+        {SOIL_HEALTH_TABS.map((tab) => {
           const isActive = activeTab === tab.id;
           return (
             <Button
@@ -66,7 +61,7 @@ export function SoilHealthView() {
               }`}
             >
               <span>{tab.icon}</span>
-              {tab.label}
+              {tabsContent[tab.localeKey]}
             </Button>
           );
         })}

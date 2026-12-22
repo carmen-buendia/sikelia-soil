@@ -6,32 +6,10 @@ import { MapPin, Save, Check } from "lucide-react";
 import { Button, DataCard } from "@sikelia-soil/ui";
 import { invalidateBoundaryCache } from "@/hooks/useSatelliteData";
 import { invalidateAllClientCaches } from "@/lib/cache/clientCacheRegistry";
-
-function buildPolygonFromCenter(
-  lat: number,
-  lng: number,
-  radiusMeters: number,
-) {
-  const dLat = radiusMeters / 111320;
-  const dLng = radiusMeters / (111320 * Math.cos((lat * Math.PI) / 180));
-
-  return {
-    type: "Feature",
-    properties: {},
-    geometry: {
-      type: "Polygon",
-      coordinates: [
-        [
-          [lng - dLng, lat - dLat],
-          [lng + dLng, lat - dLat],
-          [lng + dLng, lat + dLat],
-          [lng - dLng, lat + dLat],
-          [lng - dLng, lat - dLat],
-        ],
-      ],
-    },
-  };
-}
+import {
+  buildPolygonFromCenter,
+  parseFarmCenter,
+} from "./farm-boundary.utils";
 
 export function FarmBoundarySettings() {
   const [farmName, setFarmName] = useState("Mi Finca");
@@ -46,14 +24,32 @@ export function FarmBoundarySettings() {
   }>({ type: "idle" });
 
   useEffect(() => {
+    let cancelled = false;
+
     fetch("/api/farm/boundary")
-      .then((r) => (r.ok ? r.json() : null))
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`Boundary request failed with status ${response.status}`);
+        }
+        return response.json();
+      })
       .then((json) => {
-        if (json) {
+        if (!cancelled && json) {
           setGeojsonText(JSON.stringify(json, null, 2));
         }
       })
-      .catch(() => {});
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        console.error("[FarmBoundarySettings] Failed to load boundary:", error);
+        setStatus({
+          type: "error",
+          message: "No se pudo cargar el perímetro guardado.",
+        });
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const handleSaveFarmBoundary = async () => {
@@ -79,18 +75,8 @@ export function FarmBoundarySettings() {
         return;
       }
     } else {
-      const lat = Number(latInput.replace(",", "."));
-      const lng = Number(lngInput.replace(",", "."));
-      const radius = Math.max(20, Math.min(5000, Number(radiusInput) || 150));
-
-      if (
-        !Number.isFinite(lat) ||
-        !Number.isFinite(lng) ||
-        lat < -90 ||
-        lat > 90 ||
-        lng < -180 ||
-        lng > 180
-      ) {
+      const center = parseFarmCenter(latInput, lngInput, radiusInput);
+      if (!center) {
         setStatus({
           type: "error",
           message:
@@ -99,7 +85,11 @@ export function FarmBoundarySettings() {
         return;
       }
 
-      payloadBoundary = buildPolygonFromCenter(lat, lng, radius);
+      payloadBoundary = buildPolygonFromCenter(
+        center.lat,
+        center.lng,
+        center.radiusMeters,
+      );
       setGeojsonText(JSON.stringify(payloadBoundary, null, 2));
     }
 

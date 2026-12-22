@@ -4,12 +4,9 @@
 import { Leaf, TreeDeciduous, Sprout, Carrot } from "lucide-react";
 import { SoilChart, SOIL_COLORS } from "@/components/features/shared";
 import { DataCard } from "@sikelia-soil/ui";
-import { getLocale } from "@sikelia-soil/core";
 import type { SystemTemplate } from "@sikelia-soil/core";
 import { useAnalyticsData } from "@/hooks/useAnalyticsData";
-
-const locale = getLocale("es");
-const analyticsContent = locale.content.cropsPage.analytics;
+import { useTranslations } from "@/i18n/LocaleProvider";
 
 const TEMPLATE_ICON: Record<SystemTemplate, React.ElementType> = {
   herbaceous: Leaf,
@@ -19,6 +16,7 @@ const TEMPLATE_ICON: Record<SystemTemplate, React.ElementType> = {
 };
 
 export function AnalyticsTab() {
+  const analyticsContent = useTranslations().content.cropsPage.analytics;
   const { rows, hasData, series, thresholds } = useAnalyticsData();
 
   if (!hasData) {

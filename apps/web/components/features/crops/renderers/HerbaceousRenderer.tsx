@@ -4,13 +4,9 @@
 import { CheckCircle2, AlertTriangle, Info } from "lucide-react";
 import { SoilChart, SOIL_COLORS } from "@/components/features/shared";
 import { DataCard } from "@sikelia-soil/ui";
-import { getLocale } from "@sikelia-soil/core";
 import type { CropSystem } from "@sikelia-soil/core";
 import { useSystemObservations } from "@/hooks/useSystemObservations";
-
-const locale = getLocale("es");
-const herbaceousContent = locale.content.cropsPage.herbaceous;
-const sharedContent = locale.content.cropsPage.shared;
+import { useLocale, useTranslations } from "@/i18n/LocaleProvider";
 
 const LEVEL_ICON = {
   success: CheckCircle2,
@@ -24,12 +20,16 @@ const LEVEL_STYLE = {
   info: "bg-ink/5 border-ink/15 text-ink/70",
 } as const;
 
-function formatObservationDate(dateString?: string): string {
+function formatObservationDate(dateString: string | undefined, language: string): string {
   if (!dateString) return "—";
-  return new Date(dateString).toLocaleDateString("es-IT");
+  return new Date(dateString).toLocaleDateString(language);
 }
 
 export function HerbaceousRenderer({ system }: { system: CropSystem }) {
+  const language = useLocale();
+  const locale = useTranslations();
+  const herbaceousContent = locale.content.cropsPage.herbaceous;
+  const sharedContent = locale.content.cropsPage.shared;
   const observations = useSystemObservations(system);
 
   const ndvi = system.series?.find((s) => s.key === "ndvi");
@@ -85,7 +85,7 @@ export function HerbaceousRenderer({ system }: { system: CropSystem }) {
                   <p className="font-sans text-sm text-ink">{obs.text}</p>
                   <p className="font-mono text-[10px] text-ink/50 mt-1 uppercase">
                     {obs.meta?.source || "—"} ·{" "}
-                    {formatObservationDate(obs.meta?.date)}
+                    {formatObservationDate(obs.meta?.date, language)}
                   </p>
                 </div>
               </li>

@@ -1,7 +1,6 @@
 // packages/db/src/client.ts
-import { drizzle } from "drizzle-orm/libsql";
+import { drizzle, type LibSQLDatabase } from "drizzle-orm/libsql";
 import { createClient } from "@libsql/client";
-import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import * as schema from "./schema";
 
 // Keep a single in-memory instance to avoid exhausting connections
@@ -24,29 +23,6 @@ function initDb(): LibSQLDatabase<typeof schema> {
   return _db;
 }
 
-// ─── Backward compatibility exports ─────────────────────────────────
-
-// Async factory expected by some legacy queries
-export async function createDb() {
+export function createDb() {
   return initDb();
 }
-
-// Getter to lazily access the database instance
-export function getDb() {
-  return initDb();
-}
-
-// Turso persists changes automatically, so this "save" is a no-op
-export function saveDb() {
-  // No-op
-}
-
-// Legacy stub to prevent old imports from breaking
-export function getSqlite() {
-  throw new Error(
-    "getSqlite is no longer available. Use `createDb()` or `getDb()` instead.",
-  );
-}
-
-export const DB_FILE_PATH = ":turso:";
-export type Db = LibSQLDatabase<typeof schema>;

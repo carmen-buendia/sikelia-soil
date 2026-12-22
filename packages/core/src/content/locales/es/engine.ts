@@ -54,6 +54,7 @@ export const engine = {
   },
 
   empty: "No hay recomendaciones que coincidan con los filtros seleccionados.",
+  loading: "Cargando motor…",
 
   filters: {
     priorities: {

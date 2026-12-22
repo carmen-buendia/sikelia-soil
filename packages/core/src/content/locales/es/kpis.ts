@@ -35,4 +35,14 @@ export const kpis = {
     subtext: "vigor satelital",
     help: "Índice de vegetación medio de la finca en la última escena Sentinel-2 sin nubes. Verde alto = cultivo sano; marrón = suelo desnudo o estrés.",
   },
+  "kpi-ndmi": {
+    label: "NDMI",
+    subtext: "humedad vegetal",
+    help: "Normalized Difference Moisture Index. Contenido de agua en la vegetación. Valores altos = más humedad; < 0,05 = posible estrés hídrico.",
+  },
+  "kpi-bsi": {
+    label: "BSI",
+    subtext: "suelo desnudo",
+    help: "Bare Soil Index. Valores altos indican más suelo sin cobertura (erosión, degradación). Complemento inverso de la cobertura vegetal.",
+  },
 } as const;

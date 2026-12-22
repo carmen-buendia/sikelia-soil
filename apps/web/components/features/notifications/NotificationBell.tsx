@@ -3,14 +3,13 @@
 import { useState, useEffect, useRef } from "react";
 import { Bell } from "lucide-react";
 import { useNotifications } from "@/hooks/useNotifications";
-import { getLocale } from "@sikelia-soil/core";
 import { NotificationPanel } from "./NotificationPanel";
 import { Button } from "@sikelia-soil/ui";
-
-const locale = getLocale("es");
-const notificationsContent = locale.ui.notifications;
+import { getNotificationBadgeText } from "./notification.utils";
+import { useTranslations } from "@/i18n/LocaleProvider";
 
 export function NotificationBell() {
+  const notificationsContent = useTranslations().ui.notifications;
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const { notifications, unreadCount, markAsRead, markAllAsRead, clearAll } =
@@ -30,7 +29,7 @@ export function NotificationBell() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [isOpen]);
 
-  const badgeText = unreadCount > 9 ? "9+" : unreadCount;
+  const badgeText = getNotificationBadgeText(unreadCount);
 
   return (
     <div className="relative" ref={containerRef}>

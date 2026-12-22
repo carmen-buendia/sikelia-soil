@@ -1,25 +1,12 @@
-import React, { useId } from "react";
+import { useId } from "react";
 import { Info } from "lucide-react";
 import { DataCard } from "@sikelia-soil/ui";
+import {
+  getTrendPresentation,
+  type StatsCardProps,
+} from "./stats-card.utils";
 
-type Status = "healthy" | "attention" | "alert";
-type TrendDirection = "up" | "down" | "flat";
-
-interface StatsCardProps {
-  value: string;
-  label: string;
-  icon: React.ReactNode;
-  subtext?: string;
-  help?: string;
-  /** Si true, muestra "…" en lugar de value */
-  loading?: boolean;
-  /** Color de estado (punto o borde) */
-  status?: Status;
-  /** Tendencia respecto a la observación anterior */
-  trend?: { delta: number; direction: TrendDirection };
-}
-
-const statusColor: Record<Status, string> = {
+const statusColor: Record<NonNullable<StatsCardProps["status"]>, string> = {
   healthy: "bg-[#4D9221]",
   attention: "bg-[#D9A15E]",
   alert: "bg-[#A6611A]",
@@ -37,14 +24,7 @@ export const StatsCard = ({
 }: StatsCardProps) => {
   const helpId = useId();
 
-  const trendSymbol =
-    trend?.direction === "up" ? "▲" : trend?.direction === "down" ? "▼" : "—";
-  const trendColor =
-    trend?.direction === "up"
-      ? "text-[#1C7838]"
-      : trend?.direction === "down"
-        ? "text-[#A6611A]"
-        : "text-ink/40";
+  const trendPresentation = getTrendPresentation(trend);
 
   return (
     <DataCard
@@ -86,9 +66,9 @@ export const StatsCard = ({
             <p className="font-mono text-3xl font-bold text-ink leading-none">
               {loading ? "…" : value}
             </p>
-            {trend && !loading && (
-              <span className={`font-mono text-xs ${trendColor}`}>
-                {trendSymbol} {Math.abs(trend.delta).toFixed(2)}
+            {trendPresentation && !loading && (
+              <span className={`font-mono text-xs ${trendPresentation.color}`}>
+                {trendPresentation.symbol} {trendPresentation.delta}
               </span>
             )}
           </div>

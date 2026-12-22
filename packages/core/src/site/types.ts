@@ -4,12 +4,11 @@
  * Describe a physical installation (the farm, its zones and sensors,
  * irrigation targets). NOT mock data, NOT runtime readings.
  *
- * Prefixed with `Site` to avoid collision with the legacy types in
- * `types/farm.types.ts` (FarmConfig) and `types/monitoring.types.ts`
- * (ZoneConfig), both deprecated and pending removal.
+ * These types describe physical site configuration, distinct from runtime
+ * sensor readings and the domain's spatial entities.
  */
 
-export interface SiteZoneConfig {
+export interface ZoneConfig {
   id: string;
   sensorId: string;
   location: string;
@@ -31,7 +30,7 @@ export interface SiteIrrigationConfig {
 export interface SiteFarmConfig {
   name: string;
   location: string;
-  zones: SiteZoneConfig[];
+  zones: ZoneConfig[];
 }
 
 export interface SiteConfig {
