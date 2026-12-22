@@ -1,4 +1,4 @@
-import type { DashboardTabDefinition } from "./dashboard.types";
+import type { DashboardTabDefinition } from "@/types/dashboard.types";
 import {
   SummaryTab,
   SatelliteTab,

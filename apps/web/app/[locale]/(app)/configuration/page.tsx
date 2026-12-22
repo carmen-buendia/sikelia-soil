@@ -29,7 +29,7 @@ import {
 import type {
   ConfigurationTabId,
   StoredSettings,
-} from "@/components/features/configuration/configuration.types";
+} from "@/types/configuration.types";
 import { useTranslations } from "@/i18n/LocaleProvider";
 
 export default function ConfigurationPage() {

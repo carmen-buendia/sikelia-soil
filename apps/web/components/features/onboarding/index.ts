@@ -1,2 +1,2 @@
 export { StepDot } from "./StepDot";
-export type { OnboardingStep } from "./onboarding.types";
+export type { OnboardingStep } from "@/types/onboarding.types";

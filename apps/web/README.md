@@ -9,6 +9,7 @@ Next.js App Router application for the SikeliaSoil monitoring and decision-suppo
 - `components/layout/`: application navigation and shared shell.
 - `contexts/` and `hooks/`: client state and data access.
 - `config/`: application-wide visual configuration.
+- `types/`: shared web types grouped by domain.
 - `lib/`: server integrations, authentication, caching, and map helpers.
 - `data/`: web-specific static data and local assets.
 

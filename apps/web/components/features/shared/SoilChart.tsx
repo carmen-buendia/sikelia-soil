@@ -13,7 +13,7 @@ import type {
 import type {
   SoilChartProps,
   SoilChartType,
-} from "./soil-chart.types";
+} from "@/types/soil-chart.types";
 
 // ============================================================================
 // Paleta SikeliaSoil (Sintropic UI)

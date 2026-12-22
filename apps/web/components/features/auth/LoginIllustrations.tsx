@@ -3,7 +3,7 @@
 // Verde = currentColor (text-chloro); acentos en solar (#DCA354) y paper (#F8F7F2), como en tailwind.config.js.
 
 import type { ReactNode } from "react";
-import type { LoginIllustrationId } from "./login.types";
+import type { LoginIllustrationId } from "@/types/auth.types";
 
 const ILLUSTRATIONS: Record<LoginIllustrationId, ReactNode> = {
   "portada": (

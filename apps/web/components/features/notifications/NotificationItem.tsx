@@ -1,19 +1,17 @@
 // apps/web/components/features/notifications/NotificationItem.tsx
 "use client";
 
-import type { ComponentProps } from "react";
 import { AlertTriangle, CheckCircle2, Info, XCircle } from "lucide-react";
 import Link from "next/link";
 import type { Notification, NotificationSeverity } from "@sikelia-soil/core";
 import { DataCard } from "@sikelia-soil/ui";
 import { useTranslations } from "@/i18n/LocaleProvider";
+import type { DataCardVariant } from "@/types/data-card.types";
 
 interface NotificationItemProps {
   notification: Notification;
   onMarkAsRead: (id: string) => void;
 }
-
-type DataCardVariant = ComponentProps<typeof DataCard>["variant"];
 
 const SEVERITY_MAP: Record<
   NotificationSeverity,

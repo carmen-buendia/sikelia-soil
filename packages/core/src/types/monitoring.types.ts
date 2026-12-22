@@ -29,11 +29,6 @@ export interface TemperatureZone extends BaseZone {
   hours?: number;
 }
 
-export interface WaterZone extends BaseZone {
-  sensorId: string;
-  lastWatering: string;
-}
-
 export interface HistoricalDataPoint {
   day: string;
   value: number;

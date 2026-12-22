@@ -1,4 +1,4 @@
-import type { StoredSettings } from "./configuration.types";
+import type { StoredSettings } from "@/types/configuration.types";
 
 export const SETTINGS_STORAGE_KEY = "sikelia_settings";
 

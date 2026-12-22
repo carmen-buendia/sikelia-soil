@@ -6,7 +6,7 @@ import { LoginIllustration } from "./LoginIllustrations";
 import type {
   LoginCarouselLabels,
   LoginSlide,
-} from "./login.types";
+} from "@/types/auth.types";
 
 interface LoginCarouselProps {
   slides: readonly LoginSlide[];

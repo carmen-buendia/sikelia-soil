@@ -3,7 +3,7 @@
 
 import { Leaf, Droplets, Trees } from "lucide-react";
 import type { ZoneStatus } from "@sikelia-soil/core";
-import type { ZoneCardProps } from "./zone-card.types";
+import type { ZoneCardProps } from "@/types/dashboard.types";
 import { useLocale, useTranslations } from "@/i18n/LocaleProvider";
 
 export function ZoneCard({ zone }: ZoneCardProps) {

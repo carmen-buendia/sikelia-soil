@@ -4,6 +4,6 @@ export type {
   SoilChartProps,
   SoilChartSeries,
   SoilChartType,
-} from "./soil-chart.types";
+} from "@/types/soil-chart.types";
 export { YearCycleChart } from "./YearCycleChart";
 export { CycleDiagram } from "./CycleDiagram";

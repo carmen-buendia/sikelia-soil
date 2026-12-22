@@ -2,4 +2,4 @@ export {
   formatCropMetric,
   formatCropMoisture,
 } from "./crops-page.utils";
-export type { CropsViewMode } from "./crops-page.types";
+export type { CropsViewMode } from "@/types/crops.types";

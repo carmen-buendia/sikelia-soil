@@ -8,4 +8,4 @@ export {
 export type {
   ConfigurationTabId,
   StoredSettings,
-} from "./configuration.types";
+} from "@/types/configuration.types";
