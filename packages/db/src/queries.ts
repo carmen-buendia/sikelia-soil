@@ -6,6 +6,13 @@ import { farms } from "./schema/farms";
 import { randomUUID } from "crypto";
 import { userCopernicusCredentials } from "./schema/copernicus";
 
+export class DuplicateUserError extends Error {
+  constructor() {
+    super("El usuario ya existe");
+    this.name = "DuplicateUserError";
+  }
+}
+
 export async function getUserWithCredentialsByEmail(email: string) {
   const db = await createDb();
 
@@ -49,7 +56,7 @@ export async function createUser(
     .where(eq(users.email, email.toLowerCase()))
     .limit(1);
   if (existing.length > 0) {
-    throw new Error("El usuario ya existe");
+    throw new DuplicateUserError();
   }
 
   // Insertar usuario

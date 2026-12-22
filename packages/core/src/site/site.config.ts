@@ -1,4 +1,4 @@
-import type { SiteZoneConfig, SiteIrrigationConfig } from "./types";
+import type { ZoneConfig, SiteIrrigationConfig } from "./types";
 
 /**
  * Physical installation config.
@@ -9,7 +9,7 @@ import type { SiteZoneConfig, SiteIrrigationConfig } from "./types";
  *   3. Add the irrigation targets in IRRIGATION_CONFIG
  *   4. Optionally assign a current crop
  */
-export const ZONES_CONFIG: SiteZoneConfig[] = [
+export const ZONES_CONFIG: ZoneConfig[] = [
   {
     id: "zone-01",
     sensorId: "sensor-01",
