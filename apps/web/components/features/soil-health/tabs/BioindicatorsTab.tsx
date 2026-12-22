@@ -2,48 +2,48 @@
 "use client";
 
 import { useState } from "react";
-import { getLocale } from "@sikelia-soil/core";
 import type { CropSystem } from "@sikelia-soil/core";
 import { DataCard, Button } from "@sikelia-soil/ui";
 import { Info, PenLine, Leaf, Bug, CloudRain, FileText } from "lucide-react";
 import { useCropSystemsContext } from "@/components/features/crops/CropSystemsProvider";
-
-const locale = getLocale("es");
-const bioindicatorsContent = locale.content.soilHealthTabs.bioindicators;
-
-const CATEGORY_CONFIG = {
-  fungi: {
-    label: bioindicatorsContent.categoryFungi || "Hongos",
-    icon: Leaf,
-    color: "text-chloro bg-chloro/10 border-chloro/20",
-  },
-  pest: {
-    label: bioindicatorsContent.categoryPest || "Plaga",
-    icon: Bug,
-    color: "text-solar bg-solar/10 border-solar/20",
-  },
-  weather: {
-    label: bioindicatorsContent.categoryWeather || "Clima",
-    icon: CloudRain,
-    color: "text-blue-500 bg-blue-500/10 border-blue-500/20",
-  },
-  other: {
-    label: bioindicatorsContent.categoryOther || "Otro",
-    icon: FileText,
-    color: "text-ink/60 bg-ink/5 border-ink/20",
-  },
-};
+import {
+  createBioindicatorObservation,
+  type BioindicatorCategory,
+} from "./bioindicators.utils";
+import { useLocale, useTranslations } from "@/i18n/LocaleProvider";
 
 export function BioindicatorsTab({ systems }: { systems: CropSystem[] }) {
+  const language = useLocale();
+  const bioindicatorsContent = useTranslations().content.soilHealthTabs.bioindicators;
+  const categoryConfig = {
+    fungi: {
+      label: bioindicatorsContent.categoryFungi,
+      icon: Leaf,
+      color: "text-chloro bg-chloro/10 border-chloro/20",
+    },
+    pest: {
+      label: bioindicatorsContent.categoryPest,
+      icon: Bug,
+      color: "text-solar bg-solar/10 border-solar/20",
+    },
+    weather: {
+      label: bioindicatorsContent.categoryWeather,
+      icon: CloudRain,
+      color: "text-blue-500 bg-blue-500/10 border-blue-500/20",
+    },
+    other: {
+      label: bioindicatorsContent.categoryOther,
+      icon: FileText,
+      color: "text-ink/60 bg-ink/5 border-ink/20",
+    },
+  };
   const { updateSystem } = useCropSystemsContext();
 
   const [selectedSystemId, setSelectedSystemId] = useState<string>(
     systems[0]?.id || "",
   );
   const [note, setNote] = useState("");
-  const [category, setCategory] = useState<
-    "fungi" | "pest" | "weather" | "other"
-  >("fungi");
+  const [category, setCategory] = useState<BioindicatorCategory>("fungi");
 
   const systemsWithObservations = systems.filter(
     (s) => s.observations && s.observations.length > 0,
@@ -55,18 +55,13 @@ export function BioindicatorsTab({ systems }: { systems: CropSystem[] }) {
     const system = systems.find((s) => s.id === selectedSystemId);
     if (!system) return;
 
-    const newObservation = {
-      id: crypto.randomUUID(),
-      systemId: selectedSystemId,
-      key: "bioindicator",
-      text: note,
-      level: "info" as const,
+    const newObservation = createBioindicatorObservation(
+      selectedSystemId,
+      note,
       category,
-      meta: {
-        source: bioindicatorsContent.fieldJournal || "Diario de campo",
-        date: new Date().toISOString(),
-      },
-    };
+      bioindicatorsContent.fieldJournal || "Diario de campo",
+      crypto.randomUUID(),
+    );
 
     updateSystem(selectedSystemId, {
       observations: [...(system.observations || []), newObservation],
@@ -118,11 +113,11 @@ export function BioindicatorsTab({ systems }: { systems: CropSystem[] }) {
             </label>
             <div className="flex gap-2">
               {(
-                Object.keys(CATEGORY_CONFIG) as Array<
-                  keyof typeof CATEGORY_CONFIG
+                Object.keys(categoryConfig) as Array<
+                  keyof typeof categoryConfig
                 >
               ).map((key) => {
-                const Icon = CATEGORY_CONFIG[key].icon;
+                const Icon = categoryConfig[key].icon;
                 const isSelected = category === key;
                 return (
                   <button
@@ -130,13 +125,13 @@ export function BioindicatorsTab({ systems }: { systems: CropSystem[] }) {
                     onClick={() => setCategory(key)}
                     className={`flex-1 flex items-center justify-center gap-1 py-2 border text-xs font-mono uppercase tracking-wider font-bold transition-colors ${
                       isSelected
-                        ? CATEGORY_CONFIG[key].color
+                        ? categoryConfig[key].color
                         : "bg-card border-ink/20 text-ink/40 hover:bg-paper"
                     }`}
                   >
                     <Icon className="w-3 h-3" />
                     <span className="hidden sm:inline">
-                      {CATEGORY_CONFIG[key].label}
+                      {categoryConfig[key].label}
                     </span>
                   </button>
                 );
@@ -190,9 +185,9 @@ export function BioindicatorsTab({ systems }: { systems: CropSystem[] }) {
               <div className="space-y-3 flex-1">
                 {system.observations?.map((obs) => {
                   const catConfig =
-                    CATEGORY_CONFIG[
-                      obs.category as keyof typeof CATEGORY_CONFIG
-                    ] || CATEGORY_CONFIG.other;
+                    categoryConfig[
+                      obs.category as keyof typeof categoryConfig
+                    ] || categoryConfig.other;
                   const CatIcon = catConfig.icon;
 
                   return (
@@ -214,7 +209,7 @@ export function BioindicatorsTab({ systems }: { systems: CropSystem[] }) {
                         {obs.meta?.source} ·{" "}
                         {new Date(
                           obs.meta?.date ?? Date.now(),
-                        ).toLocaleDateString("es-IT")}
+                        ).toLocaleDateString(language)}
                       </p>
                     </div>
                   );

@@ -22,6 +22,7 @@ import {
   getKpiLabels,
   KpiLabel,
 } from "@/lib/dashboard/kpiHelpers";
+import { useLocale, useTranslations } from "@/i18n/LocaleProvider";
 
 type TrendResult = { delta: number; direction: "up" | "down" | "flat" } | null;
 
@@ -76,6 +77,8 @@ function normalizePoint(p: unknown): SatelliteStatPoint | null {
  *  - NDVI / NDMI / BSI de Sentinel-2 (Copernicus)
  */
 export function useSummaryKpis(): KpiDisplay[] {
+  const language = useLocale();
+  const translations = useTranslations();
   const { kpis: dashboardKpis } = useDashboardData();
   const { latest, previous, loading } = useFincaSatellite(12);
 
@@ -148,7 +151,7 @@ export function useSummaryKpis(): KpiDisplay[] {
     ];
 
     return rawKpis.map<KpiDisplay>((kpi) => {
-      const labels = getKpiLabels(kpi.id);
+      const labels = getKpiLabels(kpi.id, language);
       const icon = getIcon(kpi.icon);
       const isEmpty = kpi.value === "—";
       const satInfo = kpi.id ? satelliteMap[kpi.id] : undefined;
@@ -156,11 +159,13 @@ export function useSummaryKpis(): KpiDisplay[] {
 
       let subtext: string | undefined;
       if (satInfo?.latest) {
-        subtext = `mín ${satInfo.latest.min.toFixed(2)} · máx ${satInfo.latest.max.toFixed(2)} · ${formatSceneDate(satInfo.latest.to)}`;
+        subtext = `min ${satInfo.latest.min.toFixed(2)} · max ${satInfo.latest.max.toFixed(2)} · ${formatSceneDate(satInfo.latest.to, language)}`;
       } else if (isSatellite) {
-        subtext = loading ? undefined : "sin escenas recientes";
+        subtext = loading
+          ? undefined
+          : translations.ui.states.noScenes;
       } else if (isEmpty) {
-        subtext = "pendiente sensor / muestra";
+        subtext = translations.ui.states.pendingSensorSample;
       } else {
         subtext = labels.subtext;
       }
@@ -177,5 +182,13 @@ export function useSummaryKpis(): KpiDisplay[] {
         loading: isSatellite ? loading : undefined,
       };
     });
-  }, [dashboardKpis, latest, previous, loading]);
+  }, [
+    dashboardKpis,
+    latest,
+    previous,
+    loading,
+    language,
+    translations.ui.states.noScenes,
+    translations.ui.states.pendingSensorSample,
+  ]);
 }

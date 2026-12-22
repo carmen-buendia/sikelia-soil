@@ -1,13 +1,15 @@
 // apps/web/components/layout/AppFooter.tsx
-import Link from "next/link";
-import { getLocale } from "@sikelia-soil/core";
-import { BrandLogo, SikeliaLogo } from "@sikelia-soil/ui";
+"use client";
 
-const locale = getLocale("es");
-const appContent = locale.ui.app;
-const footerContent = locale.ui.footer;
+import Link from "next/link";
+import { BrandLogo, SikeliaLogo } from "@sikelia-soil/ui";
+import { useTranslations } from "@/i18n/LocaleProvider";
 
 export function AppFooter() {
+  const locale = useTranslations();
+  const appContent = locale.ui.app;
+  const footerContent = locale.ui.footer;
+
   return (
     <footer className="bg-paper border-t-2 border-ink py-12 mt-16 relative z-10">
       <div className="max-w-4xl mx-auto px-6">

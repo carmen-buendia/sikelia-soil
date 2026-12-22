@@ -6,11 +6,8 @@
 //   • /features/recommendations/RecommendationCard
 //   • /features/recommendations/RecommendationsList (filters)
 
-import type { ComponentProps } from "react";
 import type { RecommendationPriority } from "@sikelia-soil/core";
-import { DataCard } from "@sikelia-soil/ui";
-
-type DataCardVariant = ComponentProps<typeof DataCard>["variant"];
+import type { DataCardVariant } from "@/types/data-card.types";
 
 /**
  * Full palette — includes all fields any consumer might need.

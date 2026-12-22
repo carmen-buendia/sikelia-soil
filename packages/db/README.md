@@ -47,9 +47,9 @@ Turso Cloud), see the root
 ## Scripts
 
 - `pnpm db:generate` — Generate SQL migrations from schema changes.
-- `pnpm db:migrate` — Apply pending migrations to the configured database.
 - `pnpm db:push` — Push schema directly (dev only, skips migrations).
 - `pnpm db:studio` — Open Drizzle Studio (GUI) to inspect the database.
+- `pnpm db:seed` — Seed the configured database.
 
 All scripts target whichever `TURSO_DATABASE_URL` is set: a local file, a
 self-hosted `sqld`, or Turso Cloud. No script assumes Turso.
@@ -69,13 +69,12 @@ packages/db/
 
 ## Migrations
 
-This package uses `drizzle-kit` to generate and apply migrations. When you
-change a table in `src/schema/`, run the following commands from the root of
-the monorepo:
+This package uses `drizzle-kit` to generate migration files. When you change a
+table in `src/schema/`, generate a migration or push the schema in development:
 
 ```bash
 pnpm --filter @sikelia-soil/db db:generate
-pnpm --filter @sikelia-soil/db db:migrate
+pnpm --filter @sikelia-soil/db db:push
 ```
 
 ## Data Sovereignty

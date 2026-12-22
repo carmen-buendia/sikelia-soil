@@ -2,12 +2,11 @@
 "use client";
 
 import { Activity, Battery, Signal } from "lucide-react";
-import { getLocale, TELEMETRY_MOCK_SENSORS } from "@sikelia-soil/core";
-
-const locale = getLocale("es");
-const telemetryContent = locale.ui.telemetry;
+import { TELEMETRY_MOCK_SENSORS } from "@sikelia-soil/core";
+import { useTranslations } from "@/i18n/LocaleProvider";
 
 export function TelemetryTab() {
+  const telemetryContent = useTranslations().ui.telemetry;
   return (
     <div className="bg-card border border-ink/20">
       <div className="p-5 border-b border-ink/10 bg-paper/30 flex justify-between items-center">

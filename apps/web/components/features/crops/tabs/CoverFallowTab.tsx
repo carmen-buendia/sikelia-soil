@@ -1,19 +1,18 @@
-// apps/web/app/(app)/ground-cover/tabs/CoverFallowTab.tsx
+// apps/web/components/features/crops/tabs/CoverFallowTab.tsx
 "use client";
 
 import { useState } from "react";
 import { RotateCcw, Leaf, Plus, Edit2 } from "lucide-react";
 import { SoilChart, SOIL_COLORS } from "@/components/features/shared";
 import { DataCard, Button } from "@sikelia-soil/ui";
-import { getLocale } from "@sikelia-soil/core";
 import type { CropSystem } from "@sikelia-soil/core";
 import { COVER_STATUS_CONFIG, FALLBACK_STATUS_STYLE } from "@/config";
-
-const locale = getLocale("es");
-const coverFallowContent = locale.content.cropsPage.coverFallow;
-const sharedContent = locale.content.cropsPage.shared;
+import { useTranslations } from "@/i18n/LocaleProvider";
 
 export function CoverFallowTab({ system }: { system: CropSystem }) {
+  const locale = useTranslations();
+  const coverFallowContent = locale.content.cropsPage.coverFallow;
+  const sharedContent = locale.content.cropsPage.shared;
   const [isEditingRotation, setIsEditingRotation] = useState(false);
 
   const subCrops = system.subCrops ?? [];

@@ -1,44 +1,37 @@
 // apps/web/components/features/dashboard/components/ZoneCards.tsx
 "use client";
 
-import { Leaf, Droplets, Trees, ArrowRight } from "lucide-react";
-import type { ZoneData, ZoneStatus } from "@sikelia-soil/core";
+import { Leaf, Droplets, Trees } from "lucide-react";
+import type { ZoneStatus } from "@sikelia-soil/core";
+import type { ZoneCardProps } from "@/types/dashboard.types";
+import { useLocale, useTranslations } from "@/i18n/LocaleProvider";
 
-const STATUS_STYLES: Record<
-  ZoneStatus | "unknown",
-  { label: string; className: string }
-> = {
-  healthy: {
-    label: "Saludable",
-    className: "text-chloro bg-chloro/10 border-chloro/30",
-  },
-  attention: {
-    label: "Atención",
-    className: "text-solar bg-solar/10 border-solar/30",
-  },
-  alert: {
-    label: "Alerta",
-    className: "text-red-600 bg-red-50 border-red-300",
-  },
-  unknown: {
-    label: "Sin estado",
-    className: "text-ink/50 bg-paper border-ink/20",
-  },
-};
-
-const FALLBACK_STATUS = {
-  label: "Sin estado",
-  className: "text-ink/50 bg-paper border-ink/20",
-};
-
-interface ZoneCardProps {
-  zone: ZoneData;
-  onViewHistory?: (id: string) => void;
-}
-
-export function ZoneCard({ zone, onViewHistory }: ZoneCardProps) {
+export function ZoneCard({ zone }: ZoneCardProps) {
+  const language = useLocale();
+  const zoneCardContent = useTranslations().ui.zoneCard;
+  const statusStyles: Record<
+    ZoneStatus | "unknown",
+    { label: string; className: string }
+  > = {
+    healthy: {
+      label: zoneCardContent.statusHealthy,
+      className: "text-chloro bg-chloro/10 border-chloro/30",
+    },
+    attention: {
+      label: zoneCardContent.statusAttention,
+      className: "text-solar bg-solar/10 border-solar/30",
+    },
+    alert: {
+      label: zoneCardContent.statusAlert,
+      className: "text-red-600 bg-red-50 border-red-300",
+    },
+    unknown: {
+      label: zoneCardContent.statusUnknown,
+      className: "text-ink/50 bg-paper border-ink/20",
+    },
+  };
   const statusKey = (zone.status ?? "unknown") as ZoneStatus | "unknown";
-  const status = STATUS_STYLES[statusKey] ?? FALLBACK_STATUS;
+  const status = statusStyles[statusKey] ?? statusStyles.unknown;
 
   return (
     <div className="bg-card border border-ink/20 hover:border-ink/40 transition-colors flex flex-col">
@@ -79,7 +72,7 @@ export function ZoneCard({ zone, onViewHistory }: ZoneCardProps) {
           <div className="flex items-center gap-1 mb-1">
             <Droplets className="w-3 h-3 text-blue-500" />
             <span className="font-mono text-[9px] uppercase tracking-wider text-ink/50">
-              Agua
+              {zoneCardContent.water}
             </span>
           </div>
           <p className="font-mono text-lg font-bold text-ink">
@@ -90,7 +83,7 @@ export function ZoneCard({ zone, onViewHistory }: ZoneCardProps) {
           <div className="flex items-center gap-1 mb-1">
             <Trees className="w-3 h-3 text-solar" />
             <span className="font-mono text-[9px] uppercase tracking-wider text-ink/50">
-              COS
+              {zoneCardContent.organicCarbon}
             </span>
           </div>
           <p className="font-mono text-lg font-bold text-ink">
@@ -102,20 +95,12 @@ export function ZoneCard({ zone, onViewHistory }: ZoneCardProps) {
       {/* Footer */}
       <div className="p-3 border-t border-ink/10 flex items-center justify-between">
         <span className="font-mono text-[10px] text-ink/50">
-          Últ. observación:{" "}
-          {new Date(zone.lastObservation).toLocaleDateString("es-ES", {
+          {zoneCardContent.lastObservation}:{" "}
+          {new Date(zone.lastObservation).toLocaleDateString(language, {
             day: "2-digit",
             month: "short",
           })}
         </span>
-        {onViewHistory && (
-          <button
-            onClick={() => onViewHistory(zone.id)}
-            className="font-mono text-[10px] uppercase tracking-widest font-bold text-solar hover:text-ink transition-colors flex items-center gap-1"
-          >
-            Historial <ArrowRight className="w-3 h-3" />
-          </button>
-        )}
       </div>
     </div>
   );

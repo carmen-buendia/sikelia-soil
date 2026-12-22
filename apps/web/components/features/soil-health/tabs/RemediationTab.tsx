@@ -4,14 +4,13 @@
 import { AlertTriangle, TrendingDown } from "lucide-react";
 import { SoilChart, SOIL_COLORS } from "@/components/features/shared";
 import type { CropSystem } from "@sikelia-soil/core";
-import { getLocale } from "@sikelia-soil/core";
 import { DataCard } from "@sikelia-soil/ui";
+import { useTranslations } from "@/i18n/LocaleProvider";
 
-const locale = getLocale("es");
-const remediationContent = locale.content.soilHealthTabs.remediation;
 const DEFAULT_THRESHOLDS = { lead: 100, cadmium: 5, hydrocarbons: 50 };
 
 export function RemediationTab({ systems }: { systems: CropSystem[] }) {
+  const remediationContent = useTranslations().content.soilHealthTabs.remediation;
   if (systems.length === 0) {
     return (
       <DataCard className="p-12 text-center border-dashed border-ink/20">
@@ -129,6 +128,7 @@ function MetricCard({
   current: number;
   limit: number;
 }) {
+  const remediationContent = useTranslations().content.soilHealthTabs.remediation;
   const isSafe = current <= limit;
   const pct = Math.round((current / limit) * 100);
 

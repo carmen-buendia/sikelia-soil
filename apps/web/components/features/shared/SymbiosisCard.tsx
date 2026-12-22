@@ -3,13 +3,10 @@
 
 import { ArrowLeftRight, Info } from "lucide-react";
 import type { SymbiosisResult } from "@sikelia-soil/core";
-import { getLocale } from "@sikelia-soil/core";
 import { DataCard } from "@sikelia-soil/ui";
+import { useLocale, useTranslations } from "@/i18n/LocaleProvider";
 
 import { SoilChart, SOIL_COLORS } from "@/components/features/shared/SoilChart";
-
-const locale = getLocale("es");
-const symbiosisContent = locale.ui.symbiosis;
 
 const CATEGORY_STYLES: Record<string, string> = {
   Establecida: "border-chloro/30 text-chloro bg-chloro/5",
@@ -36,6 +33,8 @@ export function SymbiosisCard({
   result,
   variant = "full",
 }: SymbiosisCardProps) {
+  const language = useLocale();
+  const symbiosisContent = useTranslations().ui.symbiosis;
   const style = CATEGORY_STYLES[result.category] ?? DEFAULT_CATEGORY_STYLE;
   const barColor = CATEGORY_COLORS[result.category] ?? DEFAULT_CATEGORY_COLOR;
 
@@ -245,7 +244,7 @@ export function SymbiosisCard({
 
         <p className="font-mono text-[10px] uppercase tracking-widest text-ink/40 text-right mt-2 pt-2 border-t border-ink/10">
           {symbiosisContent.updated}:{" "}
-          {new Date(result.timestamp).toLocaleDateString("es-ES")}
+          {new Date(result.timestamp).toLocaleDateString(language)}
         </p>
       </div>
     </DataCard>

@@ -2,13 +2,13 @@
 "use client";
 
 import { useMemo } from "react";
-import { getLocale } from "@sikelia-soil/core";
 import type { AnalyticsRow } from "@sikelia-soil/core";
 import { useCropSystemsContext } from "@/components/features/crops/CropSystemsProvider";
+import { useTranslations } from "@/i18n/LocaleProvider";
 
 export function useAnalyticsData() {
   const { systems } = useCropSystemsContext();
-  const t = getLocale("es").content.cropsPage.analytics;
+  const t = useTranslations().content.cropsPage.analytics;
 
   return useMemo(() => {
     const rows: AnalyticsRow[] = systems.map((s) => {

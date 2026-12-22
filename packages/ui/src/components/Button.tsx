@@ -101,6 +101,8 @@ interface SharedProps {
   align?: "center" | "start";
   className?: string;
   children?: ReactNode;
+  /** Passed to Next Link when LinkComponent is provided. */
+  prefetch?: boolean;
 }
 
 export interface ButtonProps
@@ -140,6 +142,7 @@ export function Button({
   href,
   LinkComponent,
   external,
+  prefetch,
   type = "button",
   disabled,
   ...rest
@@ -192,7 +195,12 @@ export function Button({
     if (LinkComponent) {
       const Link = LinkComponent;
       return (
-        <Link href={href} className={classes} {...(rest as any)}>
+        <Link
+          href={href}
+          prefetch={prefetch}
+          className={classes}
+          {...(rest as any)}
+        >
           {content}
         </Link>
       );

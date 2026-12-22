@@ -9,13 +9,13 @@ import { Button } from "@sikelia-soil/ui";
 import type {
   SystemTemplate,
   CropSensor,
-  CropSystem,
 } from "@sikelia-soil/core";
-
-interface SystemFormModalProps {
-  systemToEdit?: CropSystem;
-  onClose: () => void;
-}
+import {
+  parseGoogleMapsCoordinates,
+  templateIcon,
+  type Coordinates,
+  type SystemFormModalProps,
+} from "./crop-form.utils";
 
 export function SystemFormModal({
   systemToEdit,
@@ -32,7 +32,7 @@ export function SystemFormModal({
   const [locationInput, setLocationInput] = useState(
     systemToEdit?.location?.address || "",
   );
-  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(
+  const [coords, setCoords] = useState<Coordinates | null>(
     systemToEdit?.location
       ? { lat: systemToEdit.location.lat, lng: systemToEdit.location.lng }
       : null,
@@ -72,13 +72,8 @@ export function SystemFormModal({
   const handleLocationChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
     setLocationInput(val);
-    const regex = /@(-?\d+\.\d+),(-?\d+\.\d+)|q=(-?\d+\.\d+),(-?\d+\.\d+)/;
-    const match = val.match(regex);
-    if (match) {
-      const lat = parseFloat(match[1] || match[3]);
-      const lng = parseFloat(match[2] || match[4]);
-      if (!isNaN(lat) && !isNaN(lng)) setCoords({ lat, lng });
-    }
+    const parsed = parseGoogleMapsCoordinates(val);
+    if (parsed) setCoords(parsed);
   };
 
   const handleSave = () => {
@@ -95,8 +90,7 @@ export function SystemFormModal({
       sensors,
     };
 
-    const icon =
-      template === "woody" ? "🌳" : template === "cover-fallow" ? "🌿" : "🌱";
+    const icon = templateIcon(template);
 
     if (isEditing && systemToEdit) {
       updateSystem(systemToEdit.id, {

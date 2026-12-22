@@ -3,6 +3,8 @@ export const cropsPage = {
   addSystem: "Añadir Zona",
   backToDirectory: "Volver al directorio",
   badge: "Infraestructura de suelo",
+  editZone: "Editar zona",
+  sentinelTitle: "Finca · Sentinel-2 (última escena)",
 
   analytics: {
     cycleDesc:

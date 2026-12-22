@@ -7,16 +7,15 @@ import { useDashboardData } from "@/hooks/useDashboardData";
 import { useTodayEngine } from "@/hooks/useTodayEngine";
 import { useRecommendations } from "@/hooks/useRecommendations";
 import { useSummaryKpis } from "@/hooks/useSummaryKpis";
-import { getLocale } from "@sikelia-soil/core";
 import { SummaryAlerts } from "../SummaryAlerts";
 import { SummaryCarbon } from "../SummaryCarbon";
 import { SummaryKpis } from "../SummaryKpis";
-
-const locale = getLocale("es");
-const actionsContent = locale.ui.actions;
-const dashboardContent = locale.ui.dashboard;
+import { useTranslations } from "@/i18n/LocaleProvider";
 
 export function SummaryTab() {
+  const locale = useTranslations();
+  const actionsContent = locale.ui.actions;
+  const dashboardContent = locale.ui.dashboard;
   const { carbon } = useDashboardData();
   const {
     output: engine,

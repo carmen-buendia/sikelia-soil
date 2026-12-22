@@ -5,12 +5,8 @@ import { useState } from "react";
 import { RotateCcw, Leaf, Plus, Edit2 } from "lucide-react";
 import { SoilChart, SOIL_COLORS } from "@/components/features/shared";
 import { DataCard, Button } from "@sikelia-soil/ui";
-import { getLocale } from "@sikelia-soil/core";
 import type { CropSystem } from "@sikelia-soil/core";
-
-const locale = getLocale("es");
-const coverFallowContent = locale.content.cropsPage.coverFallow;
-const sharedContent = locale.content.cropsPage.shared;
+import { useTranslations } from "@/i18n/LocaleProvider";
 
 const COVER_STATUS_CONFIG: Record<string, { key: string; style: string }> = {
   "High density": {
@@ -30,6 +26,9 @@ const COVER_STATUS_CONFIG: Record<string, { key: string; style: string }> = {
 const FALLBACK_STATUS_STYLE = "bg-solar/10 border-solar/20 text-solar";
 
 export function CoverFallowRenderer({ system }: { system: CropSystem }) {
+  const locale = useTranslations();
+  const coverFallowContent = locale.content.cropsPage.coverFallow;
+  const sharedContent = locale.content.cropsPage.shared;
   const [isEditingRotation, setIsEditingRotation] = useState(false);
 
   const subCrops = system.subCrops ?? [];

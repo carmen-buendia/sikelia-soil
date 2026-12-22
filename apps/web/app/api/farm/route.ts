@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/getCurrentUser";
 import { getFarmsByUserId, createFarm } from "@sikelia-soil/db";
+import { normalizeFarmBoundary } from "@/lib/map/farmBoundary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -37,15 +38,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "JSON inválido" }, { status: 400 });
   }
 
-  const geojson = body.boundary as any;
-  const geom = geojson?.type === "Feature" ? geojson.geometry : geojson;
-
-  if (
-    !geom ||
-    (geom.type !== "Polygon" && geom.type !== "MultiPolygon") ||
-    !Array.isArray(geom.coordinates) ||
-    geom.coordinates.length === 0
-  ) {
+  const normalized = normalizeFarmBoundary(body.boundary);
+  if (!normalized) {
     return NextResponse.json(
       {
         error:
@@ -54,11 +48,6 @@ export async function POST(req: NextRequest) {
       { status: 400 },
     );
   }
-
-  const normalized =
-    geojson?.type === "Feature"
-      ? geojson
-      : { type: "Feature", properties: {}, geometry: geom };
 
   const farmName =
     typeof body.name === "string" && body.name.trim()

@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Home,
   Droplets,
@@ -19,23 +19,12 @@ import {
 } from "lucide-react";
 import { BrandLogo, Button } from "@sikelia-soil/ui";
 import { NotificationBell } from "@/components/features/notifications";
+import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { ServerStatus } from "@/components/features/dashboard/components/ServerStatus";
 import { useServerStatus } from "@/hooks/useServerStatus";
 import { invalidateAllClientCaches } from "@/lib/cache/clientCacheRegistry";
-import { getLocale } from "@sikelia-soil/core";
-import { logout } from "@/app/(auth)/login/actions";
-
-const locale = getLocale("es");
-const appContent = locale.ui.app;
-const navContent = locale.ui.nav;
-
-const NAV_ITEMS = [
-  { id: "/dashboard", label: navContent.dashboard, icon: Home },
-  { id: "/soil-health", label: navContent.soilHealth, icon: Layers },
-  { id: "/water", label: navContent.water, icon: Droplets },
-  { id: "/crops", label: navContent.groundCover, icon: Sprout },
-  { id: "/engine", label: navContent.engine || "Motor", icon: Brain },
-];
+import { logout } from "@/app/[locale]/(auth)/login/actions";
+import { useLocale, useTranslations } from "@/i18n/LocaleProvider";
 
 export function Navbar({
   userName,
@@ -44,11 +33,23 @@ export function Navbar({
   userName: string;
   userEmail: string;
 }) {
+  const locale = useTranslations();
+  const language = useLocale();
+  const appContent = locale.ui.app;
+  const navContent = locale.ui.nav;
+  const navItems = [
+    { id: "/dashboard", label: navContent.dashboard, icon: Home },
+    { id: "/soil-health", label: navContent.soilHealth, icon: Layers },
+    { id: "/water", label: navContent.water, icon: Droplets },
+    { id: "/crops", label: navContent.groundCover, icon: Sprout },
+    { id: "/engine", label: navContent.engine, icon: Brain },
+  ];
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
   const { satellite, sensors } = useServerStatus();
 
-  const isActive = (path: string) => pathname === path;
+  const isActive = (path: string) => pathname === `/${language}${path}`;
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -70,7 +71,7 @@ export function Navbar({
       console.error("[logout] failed:", e);
       return;
     }
-    window.location.href = "/login";
+    router.replace("/login");
   };
 
   return (
@@ -79,6 +80,7 @@ export function Navbar({
         <div className="flex items-center justify-between h-16 sm:h-20">
           <Link
             href="/dashboard"
+            prefetch={false}
             className="flex flex-col items-start gap-1 group"
           >
             <BrandLogo />
@@ -89,13 +91,14 @@ export function Navbar({
           </Link>
 
           <div className="hidden md:flex items-center gap-1">
-            {NAV_ITEMS.map((item) => {
+            {navItems.map((item) => {
               const Icon = item.icon;
               const active = isActive(item.id);
               return (
                 <Link
                   key={item.id}
                   href={item.id}
+                  prefetch={item.id === "/dashboard" ? false : undefined}
                   className={`flex items-center gap-2 px-4 py-2 font-mono text-xs uppercase tracking-widest font-bold transition-colors ${
                     active
                       ? "bg-ink text-paper"
@@ -112,11 +115,12 @@ export function Navbar({
           <div className="flex items-center gap-3 sm:gap-4">
             <ServerStatus sensors={sensors} satellite={satellite} />
             <NotificationBell />
+            <LanguageSwitcher />
 
             <Link
               href="/configuration"
               className={`hidden sm:flex items-center justify-center w-8 h-8 transition-colors ${
-                pathname === "/configuration"
+                pathname === `/${language}/configuration`
                   ? "text-solar"
                   : "text-ink/60 hover:text-ink"
               }`}
@@ -191,13 +195,14 @@ export function Navbar({
             </div>
 
             <div className="space-y-1">
-              {NAV_ITEMS.map((item) => {
+              {navItems.map((item) => {
                 const Icon = item.icon;
                 const active = isActive(item.id);
                 return (
                   <Link
                     key={item.id}
                     href={item.id}
+                    prefetch={item.id === "/dashboard" ? false : undefined}
                     className={`flex items-center gap-3 w-full px-4 py-3 font-mono text-sm uppercase tracking-widest font-bold transition-all ${
                       active
                         ? "bg-ink text-paper"

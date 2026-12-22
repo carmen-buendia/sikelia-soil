@@ -11,18 +11,14 @@ import {
   ndmiToStatus,
   bsiToStatus,
 } from "@/hooks/useSatelliteStats";
-import { getLocale } from "@sikelia-soil/core";
+import { useLocale, useTranslations } from "@/i18n/LocaleProvider";
 
-const locale = getLocale("es");
-const actionsContent = locale.ui?.actions;
-const dashboardContent = locale.ui?.dashboard;
-const carbonContent = dashboardContent?.carbon;
-
-const STATUS_COLOR = {
+const SATELLITE_STATUS_COLOR = {
   healthy: "bg-[#4D9221]",
   attention: "bg-[#D9A15E]",
   alert: "bg-[#A6611A]",
 } as const;
+
 
 function fmt(n: number | null | undefined, digits = 0): string {
   if (n == null || Number.isNaN(n)) return "—";
@@ -30,6 +26,11 @@ function fmt(n: number | null | undefined, digits = 0): string {
 }
 
 export function ZonesTab() {
+  const language = useLocale();
+  const locale = useTranslations();
+  const actionsContent = locale.ui.actions;
+  const dashboardContent = locale.ui.dashboard;
+  const carbonContent = dashboardContent.carbon;
   const { zones = [], carbon } = useDashboardData();
   const { latest, loading: satLoading } = useFincaSatellite(12);
 
@@ -71,7 +72,6 @@ export function ZonesTab() {
               <ZoneCard
                 key={zone.id}
                 zone={zone}
-                onViewHistory={(id) => console.log("Ver historial:", id)}
               />
             ))}
           </div>
@@ -102,7 +102,7 @@ export function ZonesTab() {
                   <div className="flex items-center gap-2">
                     {point && (
                       <span
-                        className={`inline-block w-2 h-2 rounded-full ${STATUS_COLOR[status]}`}
+                        className={`inline-block w-2 h-2 rounded-full ${SATELLITE_STATUS_COLOR[status]}`}
                         aria-hidden
                       />
                     )}
@@ -117,7 +117,7 @@ export function ZonesTab() {
               ))}
               {ndvi?.to && (
                 <div className="pt-2 border-t border-ink/10 text-[10px] text-ink/50">
-                  {new Date(ndvi.to).toLocaleDateString("es-ES", {
+                  {new Date(ndvi.to).toLocaleDateString(language, {
                     day: "2-digit",
                     month: "short",
                     year: "numeric",

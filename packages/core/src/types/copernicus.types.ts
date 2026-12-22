@@ -2,8 +2,6 @@
 // Copernicus Types – Shared across SikeliaSoil
 // ============================================================================
 
-export type CopernicusTabType = "indices" | "analysis";
-
 export type CopernicusLayer = "satellite" | "ndvi" | "ndwi" | "ssm" | "lst";
 
 // ----------------------------------------------------------------------------
@@ -40,15 +38,6 @@ export interface CopernicusData {
 }
 
 // ----------------------------------------------------------------------------
-// Widget Props
-// ----------------------------------------------------------------------------
-
-export interface CopernicusWidgetProps {
-  selectedPlot?: string;
-  data?: CopernicusData;
-}
-
-// ----------------------------------------------------------------------------
 // Map Types
 // ----------------------------------------------------------------------------
 
@@ -64,33 +53,6 @@ export interface MapPlot {
     ssm?: number;
     lst?: number;
   };
-}
-
-export interface CopernicusMapProps {
-  plots?: MapPlot[];
-  initialLayer?: CopernicusLayer;
-  initialCenter?: [number, number];
-  initialZoom?: number;
-  height?: string;
-}
-
-// ----------------------------------------------------------------------------
-// Hook Types
-// ----------------------------------------------------------------------------
-
-export interface UseCopernicusDataOptions {
-  plotId?: string;
-  apiUrl?: string;
-  pollIntervalMs?: number;
-  enabled?: boolean;
-}
-
-export interface UseCopernicusDataReturn {
-  data: CopernicusData | null;
-  isLoading: boolean;
-  error: string | null;
-  refetch: () => Promise<void>;
-  lastUpdated: Date | null;
 }
 
 // ----------------------------------------------------------------------------

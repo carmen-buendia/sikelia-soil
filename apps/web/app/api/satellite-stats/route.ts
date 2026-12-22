@@ -7,7 +7,7 @@ import type { Feature, Geometry } from "geojson";
 import { getCurrentUser } from "@/lib/auth/getCurrentUser";
 import { getFarmByUserId } from "@sikelia-soil/db";
 import { resolveCopernicusCreds } from "@/lib/copernicus/credentials";
-import { rateLimit } from "../rateLimit";
+import { rateLimit } from "@/lib/api/rateLimit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -360,7 +360,7 @@ export async function POST(req: NextRequest) {
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const creds = await resolveCopernicusCreds(user.id, user.email);
+  const creds = await resolveCopernicusCreds(user.id);
   if (!creds) {
     return NextResponse.json(
       {
@@ -371,7 +371,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const rl = rateLimit({
+  const rl = await rateLimit({
     key: "satstats:" + user.id,
     max: creds.source === "env" ? 20 : 60,
     windowMs: 60_000,
@@ -489,19 +489,6 @@ export async function POST(req: NextRequest) {
       offlineLocked: true,
     });
   }
-  console.info("[DEBUG-FINCA]", {
-    userId: user.id,
-    userEmail: user.email,
-    credsSource: creds.source, // 'db' (propia) o 'env' (compartida)
-    clientIdPrefix: creds.clientId.slice(0, 8) + "...",
-    farmId: farm?.id,
-    farmName: farm?.name,
-    geomHash,
-    primerPuntoGeoJson:
-      "coordinates" in geometry
-        ? JSON.stringify(geometry.coordinates).slice(0, 60)
-        : "sin-coords",
-  });
   try {
     let pending = inflightStats.get(cacheKey);
     if (!pending) {

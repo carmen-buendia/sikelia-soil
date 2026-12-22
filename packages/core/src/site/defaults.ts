@@ -1,11 +1,11 @@
-import type { SiteZoneConfig, SiteIrrigationConfig } from "./types";
+import type { ZoneConfig, SiteIrrigationConfig } from "./types";
 
 /**
  * Fallback config used when no real installation config exists.
  * Useful for development, tests and demo deployments.
  * No geographic or crop-specific data.
  */
-export const DEFAULT_ZONES_CONFIG: SiteZoneConfig[] = [
+export const DEFAULT_ZONES_CONFIG: ZoneConfig[] = [
   {
     id: "zone-01",
     sensorId: "sensor-01",
