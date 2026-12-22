@@ -3,8 +3,8 @@
 
 import { Brain } from "lucide-react";
 import { VOTE_DOT_COLOR, weightTextColor } from "@/config/engine.styles";
-import { WhyPanelProps } from "@sikelia-soil/core";
 import { useTranslations } from "@/i18n/LocaleProvider";
+import type { WhyPanelProps } from "@/types/engine.types";
 
 export function WhyPanel({ output }: WhyPanelProps) {
   const winner = output.state;

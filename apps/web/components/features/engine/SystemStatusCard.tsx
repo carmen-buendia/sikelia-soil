@@ -1,5 +1,5 @@
-import { type SystemStatusCardProps } from "@sikelia-soil/core";
 import { useTranslations } from "@/i18n/LocaleProvider";
+import type { SystemStatusCardProps } from "@/types/engine.types";
 import {
   ENGINE_STATE_THEME,
   SOURCE_META,

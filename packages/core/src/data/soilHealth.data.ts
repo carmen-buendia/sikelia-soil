@@ -7,7 +7,7 @@ import type {
   RemediationProgress,
   TimeSeriesPoint,
   SoilContaminationFull,
-} from "../types/soilHealth.types";
+} from "../types/agriculture/soil-health.types";
 
 // ============================================================================
 // Mock Time Series Generator (private)

@@ -62,9 +62,13 @@ export async function rateLimit(opts: {
   key: string;
   max: number;
   windowMs: number;
+  requireShared?: boolean;
 }): Promise<RateLimitResult> {
   const shared = await sharedRateLimit(opts);
   if (shared) return shared;
+  if (opts.requireShared) {
+    throw new Error("Shared rate limiting is required but unavailable");
+  }
 
   const now = Date.now();
   const bucket = buckets.get(opts.key);

@@ -1,4 +1,3 @@
-// packages/core/src/types/soilHealth.types.ts
 
 // ============================================================================
 // Soil Health Types – Monitoring of soil biology and mycorrhizal network

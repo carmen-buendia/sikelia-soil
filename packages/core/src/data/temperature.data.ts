@@ -5,7 +5,7 @@
 // Reemplazar por hook useTemperatureData() cuando IoT esté conectado
 // ============================================================================
 
-import type { TemperatureZone } from "../types/monitoring.types";
+import type { TemperatureZone } from "../types/monitoring/monitoring.types";
 
 // ----------------------------------------------------------------------------
 // Zonas monitorizadas

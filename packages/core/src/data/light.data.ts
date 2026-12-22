@@ -5,7 +5,10 @@
 // Reemplazar por hook useLightData() cuando IoT esté conectado
 // ============================================================================
 
-import type { LightZone, HistoricalDataPoint } from "../types/monitoring.types";
+import type {
+  LightZone,
+  HistoricalDataPoint,
+} from "../types/monitoring/monitoring.types";
 
 // Tipo local para previsión (incluye UV)
 export interface LightForecastPoint {

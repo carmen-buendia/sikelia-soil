@@ -1,4 +1,3 @@
-// packages/core/src/types/rule-engine.types.ts
 // ============================================================================
 // SikeliaSoil — Domain-specific rule-engine types
 // ----------------------------------------------------------------------------
@@ -7,9 +6,9 @@
 // ============================================================================
 
 import type { KPIStatus, DDSCriterion } from "./kpi.types";
-import type { SpatialTargetType } from "./spatial.types";
-import type { EOIndexType } from "./eo.types";
-import type { SensorType, ReadingQuality } from "./iot.types";
+import type { SpatialTargetType } from "../agriculture/spatial.types";
+import type { EOIndexType } from "../monitoring/eo.types";
+import type { SensorType, ReadingQuality } from "../monitoring/iot.types";
 
 // ----------------------------------------------------------------------------
 // Evidence sources
