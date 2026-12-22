@@ -8,8 +8,18 @@ import { useTranslations } from "@/i18n/LocaleProvider";
 
 export function NetworksTab({ systems }: { systems: CropSystem[] }) {
   const networksContent = useTranslations().content.soilHealthTabs.networks;
-  const amfSystems = systems.filter((s) => (s.metrics.amf ?? 0) > 0);
-  const ecmSystems = systems.filter((s) => (s.metrics.ecm ?? 0) > 0);
+  const hasAmfData = systems.some(
+    (system) =>
+      typeof system.metrics.amf === "number" &&
+      Number.isFinite(system.metrics.amf),
+  );
+  const hasEcmData = systems.some(
+    (system) =>
+      typeof system.metrics.ecm === "number" &&
+      Number.isFinite(system.metrics.ecm),
+  );
+  const amfSystems = systems.filter((system) => (system.metrics.amf ?? 0) > 0);
+  const ecmSystems = systems.filter((system) => (system.metrics.ecm ?? 0) > 0);
 
   if (systems.length === 0) {
     return (
@@ -39,14 +49,14 @@ export function NetworksTab({ systems }: { systems: CropSystem[] }) {
             <span className="w-2.5 h-2.5 bg-chloro" />
             {networksContent.amfHosts.replace(
               "{count}",
-              String(amfSystems.length),
+              hasAmfData ? String(amfSystems.length) : "—",
             )}
           </span>
           <span className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 bg-solar" />
             {networksContent.ecmHosts.replace(
               "{count}",
-              String(ecmSystems.length),
+              hasEcmData ? String(ecmSystems.length) : "—",
             )}
           </span>
         </div>
@@ -75,11 +85,21 @@ export function NetworksTab({ systems }: { systems: CropSystem[] }) {
               <div className="space-y-2 font-mono text-xs text-ink/70">
                 <div className="flex justify-between border-b border-ink/10 pb-1">
                   <span>{networksContent.amfColonisation}</span>
-                  <span className="font-bold">{system.metrics.amf ?? 0}%</span>
+                  <span className="font-bold">
+                    {typeof system.metrics.amf !== "number" ||
+                    !Number.isFinite(system.metrics.amf)
+                      ? "—"
+                      : `${system.metrics.amf}%`}
+                  </span>
                 </div>
                 <div className="flex justify-between border-b border-ink/10 pb-1">
                   <span>{networksContent.ecmColonisation}</span>
-                  <span className="font-bold">{system.metrics.ecm ?? 0}%</span>
+                  <span className="font-bold">
+                    {typeof system.metrics.ecm !== "number" ||
+                    !Number.isFinite(system.metrics.ecm)
+                      ? "—"
+                      : `${system.metrics.ecm}%`}
+                  </span>
                 </div>
                 <div className="flex justify-between pt-1">
                   <span>{networksContent.networkType}</span>

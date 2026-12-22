@@ -3,11 +3,20 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { calculateSymbiosisScore } from "@sikelia-soil/utils";
 import { SymbiosisCard } from "@/components/features/shared";
 import type { CropSystem } from "@sikelia-soil/core";
 import { DataCard } from "@sikelia-soil/ui";
 import { useTranslations } from "@/i18n/LocaleProvider";
+
+function averageMetric(values: Array<number | undefined>) {
+  const measured = values.filter(
+    (value): value is number =>
+      typeof value === "number" && Number.isFinite(value),
+  );
+  return measured.length
+    ? Math.round(measured.reduce((sum, value) => sum + value, 0) / measured.length)
+    : null;
+}
 
 export function SoilHealthSummary({ systems }: { systems: CropSystem[] }) {
   const summaryContent = useTranslations().content.soilHealthTabs.summary;
@@ -21,39 +30,7 @@ export function SoilHealthSummary({ systems }: { systems: CropSystem[] }) {
     );
   }
 
-  const avgAmf = Math.round(
-    systems.reduce((acc, s) => acc + (s.metrics.amf ?? 0), 0) / totalSystems,
-  );
-  const avgShi = Math.round(
-    systems.reduce((acc, s) => acc + (s.metrics.shi ?? 0), 0) / totalSystems,
-  );
-  const avgMoisture = Math.round(
-    systems.reduce((acc, s) => acc + (s.metrics.moisture ?? 0), 0) /
-      totalSystems,
-  );
-  const avgGlomalin = Number(
-    (
-      systems.reduce((acc, s) => acc + (s.metrics.glomalin ?? 0), 0) /
-      totalSystems
-    ).toFixed(1),
-  );
-
-  const lead = systems[0]?.metrics.lead ?? 0;
-  const hydrocarbons = systems[0]?.metrics.hydrocarbons ?? 0;
-
-  const symbiosis = calculateSymbiosisScore({
-    espartoHealth: avgShi,
-    coverDensity: 78,
-    soilMoisture: avgMoisture,
-    mycorrhizalColonisation: avgAmf,
-    glomalin: avgGlomalin,
-    fungalDiversity: 4,
-    soilRespiration: 3.2,
-    cosPercent: 2.5,
-    aggregateStability: 34,
-    mushroomOccurrence: 2,
-    mushroomSeason: "otono",
-  });
+  const avgAmf = averageMetric(systems.map((system) => system.metrics.amf));
 
   return (
     <div className="space-y-8">
@@ -71,7 +48,9 @@ export function SoilHealthSummary({ systems }: { systems: CropSystem[] }) {
           <p className="font-mono text-[10px] uppercase tracking-wider text-ink/60 mb-1">
             {summaryContent.avgColonisation}
           </p>
-          <p className="font-mono text-3xl font-bold text-ink">{avgAmf}%</p>
+          <p className="font-mono text-3xl font-bold text-ink">
+            {avgAmf === null ? "—" : `${avgAmf}%`}
+          </p>
           <p className="font-sans text-xs text-ink/50 mt-1">
             {summaryContent.inCrops.replace("{count}", String(totalSystems))}
           </p>
@@ -82,12 +61,10 @@ export function SoilHealthSummary({ systems }: { systems: CropSystem[] }) {
             {summaryContent.leadReduction}
           </p>
           <p className="font-mono text-3xl font-bold text-chloro">
-            {lead > 0 ? `−${Math.round(lead)}%` : "—"}
+            —
           </p>
           <p className="font-sans text-xs text-ink/50 mt-1">
-            {lead > 0
-              ? summaryContent.leadFromTo.replace("{to}", String(lead))
-              : summaryContent.noLeadData}
+            {summaryContent.noLeadData}
           </p>
         </DataCard>
 
@@ -96,17 +73,15 @@ export function SoilHealthSummary({ systems }: { systems: CropSystem[] }) {
             {summaryContent.hydroReduction}
           </p>
           <p className="font-mono text-3xl font-bold text-chloro">
-            {hydrocarbons > 0 ? `−${Math.round(hydrocarbons)}%` : "—"}
+            —
           </p>
           <p className="font-sans text-xs text-ink/50 mt-1">
-            {hydrocarbons > 0
-              ? summaryContent.hydroFromTo.replace("{to}", String(hydrocarbons))
-              : summaryContent.noHydroData}
+            {summaryContent.noHydroData}
           </p>
         </DataCard>
       </div>
 
-      <SymbiosisCard result={symbiosis} />
+      <SymbiosisCard />
 
       <div className="grid md:grid-cols-3 gap-4">
         <Link href="#" className="group">
