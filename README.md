@@ -4,16 +4,16 @@ An open-source, local-first platform for soil monitoring and regenerative agricu
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![Next.js](https://img.shields.io/badge/Next.js-16-black)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-18.3.1-blue)](https://react.dev/)
+[![React](https://img.shields.io/badge/React-19-blue)](https://react.dev/)
 [![pnpm](https://img.shields.io/badge/maintained%20with-pnpm-cc00ff.svg)](https://pnpm.io/)
 
-SikeliaSoil connects to local IoT sensors and Copernicus satellite data. It stores everything locally and uses a deterministic rule engine to evaluate soil health. No cloud required.
+SikeliaSoil is a local-first platform designed to combine field observations, Copernicus satellite products, and readings from on-farm sensors. Live monitoring views only present readings supplied by those sources; integrations that are not connected yet remain visibly empty instead of displaying simulated readings.
 
 Most agritech tools lock your data in their servers and assume you are growing a specific crop. SikeliaSoil is different:
 
-1. It works entirely offline.
-2. Your data stays on your device.
-3. It doesn't care what you are growing. The app doesn't know what an olive tree is. You create "Zones" and define the metrics yourself, and the UI renders the data based on your configuration.
+1. Locally stored farm configuration and field notes can be used without a hosted database.
+2. Remote services, such as satellite-data providers or a hosted database, require a network connection when enabled.
+3. Farm zones and crop systems are configurable; domain templates describe a setup and are not sensor readings.
 
 ---
 
@@ -35,7 +35,8 @@ sikelia-soil/
 │   └── web/              Next.js 16 application (UI and Server Actions)
 │
 ├── packages/
-│   ├── core/             Types, mock data, locales, and domain configurations
+│   ├── core/             Shared domain types, locales, and domain configurations
+│   │   └── src/types/    agriculture/, monitoring/, decision-support/, notifications/
 │   ├── db/               libSQL + Drizzle ORM (Database connection and schema)
 │   ├── ui/               Reusable React components (Charts, Cards, etc.)
 │   └── utils/            Pure business logic (Symbiosis score, notification helpers)
@@ -50,11 +51,25 @@ _(Note: The backend infrastructure for syncing data with edge devices and the ge
 
 | Package                   | Responsibility                                                                                                |
 | :------------------------ | :------------------------------------------------------------------------------------------------------------ |
-| **`@sikelia-soil/core`**  | TypeScript interfaces (`CropSystem`, `CropObservation`), static locales, and preset configurations. No React. |
+| **`@sikelia-soil/core`**  | Shared TypeScript contracts, grouped by agriculture, monitoring, decision support, and notifications; locales and domain configuration. No React. |
 | **`@sikelia-soil/db`**    | Database schema, Drizzle ORM setup, and libSQL/Turso connection management.                                   |
 | **`@sikelia-soil/ui`**    | Pure presentational React components (ECharts wrappers, DataCards). No business logic.                        |
-| **`@sikelia-soil/utils`** | Pure TypeScript functions (e.g., calculating the Symbiosis score). Runs on client and server.                 |
+| **`@sikelia-soil/utils`** | Pure TypeScript functions (e.g., calculating the Symbiosis score from supplied measurements). Runs on client and server. |
 | **`apps/web`**            | The Next.js App Router application. Routing, React Context providers, and Server Actions.                     |
+
+---
+
+## Data sources and availability
+
+Monitoring views must reflect source data, not example readings:
+
+- **Satellite:** Sentinel/Copernicus statistics are shown only when the API returns scene data for a configured farm boundary and acquisition date. Missing scenes or statistics remain missing; the app does not infer a farm measurement from an unrelated aggregate.
+- **Sensors:** A sensor is not treated as connected just because a zone exists. Until readings arrive from an installed sensor integration, telemetry and water-monitoring views show their empty state.
+- **Field observations:** Bioindicator notes are entered in the field journal. The app does not generate observations or replace a missing observation date with the current date.
+- **Missing values:** Unavailable measurements are represented as absent or with a neutral placeholder (`—`), not as zero, a calculated default, or a “no alerts” result.
+- **Templates and presets:** Crop/domain templates help configure a farm. They are configuration or reference content, not evidence that a sensor or satellite measurement was collected.
+
+Some integrations are still being prepared. For example, the current water-data hook reports no readings until a real sensor source is connected. Keep these empty states in place when adding new integrations; only populate them from validated source data.
 
 ---
 
@@ -151,7 +166,7 @@ Skip if using mode **A** (`file:./local.db`).
 To start the Next.js application:
 
 ```bash
-pnpm --filter web dev
+pnpm --filter sikelia-soil-web dev
 ```
 
 _(Note: Turbopack is disabled in the dev script on Windows to prevent memory panics. We use Webpack for stability)._
@@ -161,8 +176,10 @@ _(Note: Turbopack is disabled in the dev script on Windows to prevent memory pan
 We use ESLint 9 with the Flat Config and strict TypeScript rules to ensure code quality.
 
 ```bash
-pnpm --filter web lint
-pnpm --filter web type-check
+pnpm lint
+pnpm type-check
+pnpm test
+pnpm build:web
 ```
 
 ---
@@ -171,15 +188,13 @@ pnpm --filter web type-check
 
 | Layer                 | Technology                                                 |
 | :-------------------- | :--------------------------------------------------------- |
-| **Frontend**          | Next.js 16 (App Router), React 18.3.1, TailwindCSS         |
+| **Frontend**          | Next.js 16 (App Router), React 19, TailwindCSS              |
 | **State Management**  | React Context + custom hooks (persisted in `localStorage`) |
 | **Charts**            | Apache ECharts                                             |
 | **Backend / API**     | Next.js Server Actions                                     |
 | **Database**          | libSQL / Turso                                             |
 | **Earth Observation** | Copernicus (Sentinel-1, 2, 3), NASA GIBS                   |
 | **Monorepo**          | pnpm Workspaces                                            |
-
-> **Note on React Version:** We use React 18.3.1 because it has better ecosystem stability with ECharts right now. Next.js 16 deprecates React 18 in favor of React 19; we will migrate once all charting dependencies are fully validated.
 
 ---
 

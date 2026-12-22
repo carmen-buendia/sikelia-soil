@@ -29,12 +29,8 @@ export type MycorrhizaHost = {
   type: MycorrhizaType;
   /** Géneros fúngicos dominantes en clima mediterráneo continental */
   genera: string[];
-  /** Colonización media medida (%) */
-  colonisation: number;
   /** Umbral mínimo aceptable (%) — por debajo hay que actuar */
   colonisationThreshold: number;
-  /** Glomalina (mg/g) — solo aplica a AMF */
-  glomalin?: number;
   /** Umbral mínimo de glomalina (mg/g) */
   glomalinThreshold?: number;
   /** Si el huésped produce setas comestibles o bioindicadoras */
@@ -59,9 +55,7 @@ export const MYCORRHIZA_HOSTS: MycorrhizaHost[] = [
     icon: "🫒",
     type: "AMF",
     genera: ["Glomus", "Rhizophagus", "Funneliformis"],
-    colonisation: 62,
     colonisationThreshold: 50,
-    glomalin: 2.1,
     glomalinThreshold: 1.5,
     producesMushrooms: false,
     notes:
@@ -73,9 +67,7 @@ export const MYCORRHIZA_HOSTS: MycorrhizaHost[] = [
     icon: "🌰",
     type: "AMF",
     genera: ["Glomus", "Gigaspora", "Scutellospora"],
-    colonisation: 50,
     colonisationThreshold: 40,
-    glomalin: 1.9,
     glomalinThreshold: 1.4,
     producesMushrooms: false,
     notes:
@@ -87,9 +79,7 @@ export const MYCORRHIZA_HOSTS: MycorrhizaHost[] = [
     icon: "🍑",
     type: "AMF",
     genera: ["Glomus", "Paraglomus"],
-    colonisation: 45,
     colonisationThreshold: 35,
-    glomalin: 1.7,
     glomalinThreshold: 1.3,
     producesMushrooms: false,
     notes: "Frutal de hueso. Buena respuesta a compost y mulch leñoso.",
@@ -100,9 +90,7 @@ export const MYCORRHIZA_HOSTS: MycorrhizaHost[] = [
     icon: "🌳",
     type: "AMF",
     genera: ["Glomus", "Acaulospora"],
-    colonisation: 48,
     colonisationThreshold: 38,
-    glomalin: 1.8,
     glomalinThreshold: 1.4,
     producesMushrooms: false,
     notes:
@@ -114,9 +102,7 @@ export const MYCORRHIZA_HOSTS: MycorrhizaHost[] = [
     icon: "🌾",
     type: "AMF",
     genera: ["Glomus", "Acaulospora", "Scutellospora"],
-    colonisation: 45,
     colonisationThreshold: 35,
-    glomalin: 2.1,
     glomalinThreshold: 1.5,
     producesMushrooms: false,
     notes:
@@ -128,9 +114,7 @@ export const MYCORRHIZA_HOSTS: MycorrhizaHost[] = [
     icon: "🌾",
     type: "AMF",
     genera: ["Glomus", "Rhizophagus", "Funneliformis"],
-    colonisation: 30,
     colonisationThreshold: 25,
-    glomalin: 1.5,
     glomalinThreshold: 1.2,
     producesMushrooms: false,
     notes:
@@ -142,9 +126,7 @@ export const MYCORRHIZA_HOSTS: MycorrhizaHost[] = [
     icon: "🥬",
     type: "AMF",
     genera: ["Glomus", "Rhizophagus"],
-    colonisation: 35,
     colonisationThreshold: 28,
-    glomalin: 1.6,
     glomalinThreshold: 1.2,
     producesMushrooms: false,
     notes:
@@ -156,9 +138,7 @@ export const MYCORRHIZA_HOSTS: MycorrhizaHost[] = [
     icon: "🌿",
     type: "AMF",
     genera: ["Glomus", "Acaulospora"],
-    colonisation: 38,
     colonisationThreshold: 30,
-    glomalin: 1.8,
     glomalinThreshold: 1.4,
     producesMushrooms: false,
     notes:
@@ -174,7 +154,6 @@ export const MYCORRHIZA_HOSTS: MycorrhizaHost[] = [
     icon: "🌲",
     type: "ECM",
     genera: ["Lactarius", "Suillus", "Rhizopogon", "Amanita"],
-    colonisation: 60,
     colonisationThreshold: 40,
     producesMushrooms: true,
     mushroomSpecies: [
@@ -217,8 +196,8 @@ export function evaluateHostStatus(
   const colonisationOk = measuredColonisation >= host.colonisationThreshold;
   const glomalinOk =
     host.glomalinThreshold === undefined ||
-    measuredGlomalin === undefined ||
-    measuredGlomalin >= host.glomalinThreshold;
+    (measuredGlomalin !== undefined &&
+      measuredGlomalin >= host.glomalinThreshold);
 
   if (colonisationOk && glomalinOk) return "optimal";
   if (colonisationOk || glomalinOk) return "acceptable";

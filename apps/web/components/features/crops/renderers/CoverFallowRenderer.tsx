@@ -72,17 +72,17 @@ export function CoverFallowRenderer({ system }: { system: CropSystem }) {
                 series={[
                   {
                     name: coverFallowContent.series.cover,
-                    data: subCrops.map((c) => c.water ?? 0),
+                    data: subCrops.map((c) => c.water ?? null),
                     color: SOIL_COLORS.chloro,
                   },
                   {
                     name: coverFallowContent.series.biomass,
-                    data: subCrops.map((c) => c.residue ?? 0),
+                    data: subCrops.map((c) => c.residue ?? null),
                     color: SOIL_COLORS.solar,
                   },
                   {
                     name: coverFallowContent.series.nitrogen,
-                    data: subCrops.map((c) => c.extraction ?? 0),
+                    data: subCrops.map((c) => c.extraction ?? null),
                     color: SOIL_COLORS.ink,
                   },
                 ]}
@@ -123,13 +123,15 @@ export function CoverFallowRenderer({ system }: { system: CropSystem }) {
                         <span className="text-lg">{crop.icon}</span> {crop.name}
                       </span>
                       <span className="font-mono text-ink/70 whitespace-nowrap">
-                        {crop.water ?? 0}%
+                        {crop.water != null ? `${crop.water}%` : "—"}
                       </span>
                       <span className="font-mono text-ink/70 whitespace-nowrap">
-                        {crop.residue ?? 0} t/ha
+                        {crop.residue != null ? `${crop.residue} t/ha` : "—"}
                       </span>
                       <span className="font-mono text-chloro font-bold whitespace-nowrap">
-                        {crop.extraction ?? 0} kg/ha
+                        {crop.extraction != null
+                          ? `${crop.extraction} kg/ha`
+                          : "—"}
                       </span>
                       <span className="font-mono text-[10px] uppercase tracking-wider text-ink/50 whitespace-nowrap">
                         {crop.season ?? "—"}

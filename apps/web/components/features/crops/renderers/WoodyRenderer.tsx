@@ -75,7 +75,7 @@ export function WoodyRenderer({ system }: { system: CropSystem }) {
             series={[
               {
                 name: woodyContent.seriesHumidity,
-                data: subCrops.map((c) => c.water ?? 0),
+                data: subCrops.map((c) => c.water ?? null),
                 color: SOIL_COLORS.blue,
               },
             ]}

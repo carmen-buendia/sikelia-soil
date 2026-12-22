@@ -12,7 +12,7 @@ export interface DashboardKpi {
 export interface CarbonSummary {
   organicCarbonPercent: number | null;
   bulkDensity: number | null;
-  depth: number;
+  depth: number | null;
   co2Sequestration: number | null;
 }
 
@@ -21,7 +21,7 @@ export interface DashboardData {
     avgHumidity: number | null;
     avgTemperature: number | null;
     avgLight: number | null;
-    activeAlerts: number;
+    activeAlerts: number | null;
   };
   zones: ZoneData[];
 }

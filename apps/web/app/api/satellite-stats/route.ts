@@ -168,9 +168,9 @@ interface SeriesPoint {
   from: string;
   to: string;
   mean: number;
-  min: number;
-  max: number;
-  stDev: number;
+  min?: number;
+  max?: number;
+  stDev?: number;
 }
 type MultiSeries = Record<Index, SeriesPoint[]>;
 
@@ -320,9 +320,9 @@ async function fetchMultiSeries(
         from: d.interval?.from,
         to: d.interval?.to,
         mean,
-        min: numeric(stats.min) ?? 0,
-        max: numeric(stats.max) ?? 0,
-        stDev: numeric(stats.stDev) ?? 0,
+        min: numeric(stats.min) ?? undefined,
+        max: numeric(stats.max) ?? undefined,
+        stDev: numeric(stats.stDev) ?? undefined,
       });
     }
   }

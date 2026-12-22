@@ -10,6 +10,7 @@ import {
   createBioindicatorObservation,
   type BioindicatorCategory,
 } from "./bioindicators.utils";
+import { formatObservationDate } from "@/components/features/crops/tabs/observations.utils";
 import { useLocale, useTranslations } from "@/i18n/LocaleProvider";
 
 export function BioindicatorsTab({ systems }: { systems: CropSystem[] }) {
@@ -206,10 +207,9 @@ export function BioindicatorsTab({ systems }: { systems: CropSystem[] }) {
                       </p>
 
                       <p className="font-mono text-[9px] uppercase tracking-wider text-ink/40 mt-2">
-                        {obs.meta?.source} ·{" "}
-                        {new Date(
-                          obs.meta?.date ?? Date.now(),
-                        ).toLocaleDateString(language)}
+                        {[obs.meta?.source, formatObservationDate(obs.meta?.date, language)]
+                          .filter(Boolean)
+                          .join(" · ")}
                       </p>
                     </div>
                   );

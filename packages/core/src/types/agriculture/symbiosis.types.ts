@@ -37,6 +37,12 @@ export interface SymbiosisInput {
   // Carbono y estructura
   cosPercent: number; // % carbono orgánico del suelo
   aggregateStability: number; // % agregados estables al agua
+  hostMeasurements?: Partial<
+    Record<
+      MycorrhizaHostId,
+      { colonisation: number; glomalin?: number }
+    >
+  >;
 
   // Bioindicador estacional (solo aplica si hay setas)
   mushroomOccurrence?: number; // nº de especies observadas esta temporada
@@ -93,7 +99,7 @@ export interface SymbiosisResult {
   /** Score por red (AMF global, ECM de pinos) */
   networks: {
     amf: number; // 0-100 — red arbuscular dominante
-    ecm: number; // 0-100 — red ectomicorrícica (pinos)
+    ecm?: number; // 0-100 — red ectomicorrícica (pinos), when measured
   };
   /** Estado por host */
   hosts: SymbiosisHostState[];

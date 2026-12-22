@@ -13,10 +13,20 @@ export function MixedRenderer({ system }: { system: CropSystem }) {
   const sharedContent = locale.content.cropsPage.shared;
   const subCrops = system.subCrops ?? [];
 
-  const compostDescription = mixedContent.compostDesc
-    .replace("{input}", String(system.metrics.residueInput ?? 6.5))
-    .replace("{output}", String(system.metrics.compostOutput ?? 4))
-    .replace("{om}", String(system.metrics.organicMatter ?? 16));
+  const compostMetrics = [
+    system.metrics.residueInput,
+    system.metrics.compostOutput,
+    system.metrics.organicMatter,
+  ];
+  const hasCompostMetrics = compostMetrics.every(
+    (value) => typeof value === "number" && Number.isFinite(value),
+  );
+  const compostDescription = hasCompostMetrics
+    ? mixedContent.compostDesc
+        .replace("{input}", String(system.metrics.residueInput))
+        .replace("{output}", String(system.metrics.compostOutput))
+        .replace("{om}", String(system.metrics.organicMatter))
+    : sharedContent.noData;
 
   return (
     <div className="space-y-6">
@@ -43,8 +53,12 @@ export function MixedRenderer({ system }: { system: CropSystem }) {
               </span>
               <span className="text-ink/60">{crop.area}</span>
               <span className="text-ink/60">{crop.extraction ?? "—"}</span>
-              <span className="text-solar">{crop.residue ?? 0} kg/sem</span>
-              <span className="text-blue">{crop.water ?? 0} L/sem</span>
+              <span className="text-solar">
+                {crop.residue != null ? `${crop.residue} kg/sem` : "—"}
+              </span>
+              <span className="text-blue">
+                {crop.water != null ? `${crop.water} L/sem` : "—"}
+              </span>
             </div>
           ))}
         </DataCard>
@@ -59,12 +73,12 @@ export function MixedRenderer({ system }: { system: CropSystem }) {
             series={[
               {
                 name: mixedContent.seriesWater,
-                data: subCrops.map((c) => c.water ?? 0),
+                data: subCrops.map((c) => c.water ?? null),
                 color: SOIL_COLORS.blue,
               },
               {
                 name: mixedContent.seriesResidue,
-                data: subCrops.map((c) => c.residue ?? 0),
+                data: subCrops.map((c) => c.residue ?? null),
                 color: SOIL_COLORS.solar,
               },
             ]}

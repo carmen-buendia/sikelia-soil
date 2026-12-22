@@ -8,11 +8,7 @@ import {
   getOptimalTempZones,
 } from "@sikelia-soil/core";
 
-/**
- * Hook de temperatura por zona.
- * Ahora: lee del mock centralizado en @sikelia-soil/core.
- * Después: leerá de IoT cuando esté conectado.
- */
+/** Exposes available temperature data; no sensor readings are connected yet. */
 export function useTemperatureData() {
   return {
     zones: TEMPERATURE_ZONES,

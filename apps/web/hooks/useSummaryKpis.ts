@@ -55,7 +55,7 @@ function toNum(v: unknown): number | null {
   return null;
 }
 
-/** Normaliza un punto de serie para garantizar mean/min/max/stDev numéricos. */
+/** Normalize statistics without inventing fields the service did not return. */
 function normalizePoint(p: unknown): SatelliteStatPoint | null {
   if (!p || typeof p !== "object") return null;
   const src = p as Record<string, unknown>;
@@ -65,9 +65,9 @@ function normalizePoint(p: unknown): SatelliteStatPoint | null {
     from: typeof src.from === "string" ? src.from : "",
     to: typeof src.to === "string" ? src.to : "",
     mean,
-    min: toNum(src.min) ?? mean,
-    max: toNum(src.max) ?? mean,
-    stDev: toNum(src.stDev) ?? 0,
+    min: toNum(src.min) ?? undefined,
+    max: toNum(src.max) ?? undefined,
+    stDev: toNum(src.stDev) ?? undefined,
   };
 }
 
@@ -159,7 +159,18 @@ export function useSummaryKpis(): KpiDisplay[] {
 
       let subtext: string | undefined;
       if (satInfo?.latest) {
-        subtext = `min ${satInfo.latest.min.toFixed(2)} · max ${satInfo.latest.max.toFixed(2)} · ${formatSceneDate(satInfo.latest.to, language)}`;
+        const stats = [
+          satInfo.latest.min != null
+            ? `min ${satInfo.latest.min.toFixed(2)}`
+            : null,
+          satInfo.latest.max != null
+            ? `max ${satInfo.latest.max.toFixed(2)}`
+            : null,
+          satInfo.latest.to
+            ? formatSceneDate(satInfo.latest.to, language)
+            : null,
+        ].filter(Boolean);
+        subtext = stats.join(" · ") || undefined;
       } else if (isSatellite) {
         subtext = loading
           ? undefined
