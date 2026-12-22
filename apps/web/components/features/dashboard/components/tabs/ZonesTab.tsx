@@ -31,7 +31,7 @@ export function ZonesTab() {
   const actionsContent = locale.ui.actions;
   const dashboardContent = locale.ui.dashboard;
   const carbonContent = dashboardContent.carbon;
-  const { zones = [], carbon } = useDashboardData();
+  const { zones = [], carbon, isLoading } = useDashboardData();
   const { latest, loading: satLoading } = useFincaSatellite(12);
 
   const ndvi = latest.NDVI;
@@ -63,7 +63,7 @@ export function ZonesTab() {
         {zones.length === 0 ? (
           <div className="bg-card border border-ink/20 p-6 text-center">
             <p className="font-mono text-xs uppercase tracking-widest text-ink/50">
-              Cargando zonas…
+              {isLoading ? "Cargando zonas…" : locale.ui.states.empty}
             </p>
           </div>
         ) : (

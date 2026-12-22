@@ -3,7 +3,6 @@
 
 import { useMemo } from "react";
 import {
-  ENGINE_CONTEXT_DEFAULT,
   type EngineContext,
   type EngineEvidence,
 } from "@sikelia-soil/core";
@@ -140,15 +139,7 @@ function calibrateRulesWithFieldLearning(
   const learningDelta = (validatedCount - rejectedCount) * 0.03;
 
   return rules.map((rule) => {
-    const isFieldRule = rule.id.startsWith("bio-");
-    const fieldBoost = isFieldRule
-      ? Math.min(0.08, observations.length * 0.015)
-      : learningDelta;
-
-    const calibrated = Math.max(
-      0.5,
-      Math.min(0.99, rule.baseConfidence + fieldBoost),
-    );
+    const calibrated = Math.max(0.5, Math.min(0.99, rule.baseConfidence + learningDelta));
     return { ...rule, baseConfidence: calibrated };
   });
 }
@@ -185,7 +176,7 @@ function createDualEngineAdapter(
       const sources: string[] = [];
       if (hasSatellite) sources.push("sentinel2");
       if (hasFieldData) sources.push("observation");
-      return sources.length > 0 ? sources : ["sentinel2"];
+      return sources;
     },
   };
 }
@@ -256,13 +247,23 @@ export function useTodayEngine(
   }, [latest, series, observations]);
 
   const context = useMemo<EngineContext>(
-    () => ({
-      ...ENGINE_CONTEXT_DEFAULT,
-      farmId: resolvedFarm?.id ?? "unconfigured",
-      scopeId: resolvedFarm?.id ?? "unconfigured",
-      scopeName: resolvedFarm?.name ?? translations.unconfiguredFarm,
-      areaM2: resolvedFarm?.areaM2,
-    }),
+    () => {
+      const farmId = resolvedFarm?.id ?? "unconfigured";
+      return {
+        farmId,
+        scopeType: "farm",
+        scopeId: farmId,
+        scopeName: resolvedFarm?.name ?? translations.unconfiguredFarm,
+        areaM2: resolvedFarm?.areaM2,
+        criteria: [
+          "water",
+          "fertilisation",
+          "protection",
+          "efficiency",
+          "decisions",
+        ],
+      };
+    },
     [resolvedFarm, translations.unconfiguredFarm],
   );
 
@@ -272,8 +273,7 @@ export function useTodayEngine(
     ).length;
     return {
       bioindicatorCount: observations.length,
-      calibratedCycles:
-        validatedCount > 0 ? validatedCount : observations.length,
+      calibratedCycles: validatedCount,
       lastObservationAt: observations[0]?.date ?? null,
     };
   }, [observations]);

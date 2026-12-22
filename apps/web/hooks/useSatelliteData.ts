@@ -13,7 +13,6 @@ export type { LayerConfig, SatelliteLayer };
 
 export type LngLatBoundsTuple = [number, number, number, number];
 
-const FINCA_CENTER_FALLBACK: [number, number] = [37.6253, 14.4217];
 const WMS_PROXY_URL = "/api/copernicus-wms";
 
 // Cache a nivel de módulo
@@ -80,7 +79,7 @@ function getInitialBoundaryState() {
   if (boundaryCache === undefined) {
     return {
       boundary: null as any,
-      center: FINCA_CENTER_FALLBACK,
+      center: null as [number, number] | null,
       bounds: undefined as LngLatBoundsTuple | undefined,
       loading: true,
     };
@@ -88,7 +87,7 @@ function getInitialBoundaryState() {
   if (!boundaryCache) {
     return {
       boundary: null as any,
-      center: FINCA_CENTER_FALLBACK,
+      center: null as [number, number] | null,
       bounds: undefined as LngLatBoundsTuple | undefined,
       loading: false,
     };
@@ -96,7 +95,7 @@ function getInitialBoundaryState() {
   const computed = computeCenterAndBounds(boundaryCache);
   return {
     boundary: boundaryCache,
-    center: computed?.center ?? FINCA_CENTER_FALLBACK,
+    center: computed?.center ?? null,
     bounds: computed?.bounds,
     loading: false,
   };
@@ -107,7 +106,7 @@ export function useSatelliteData() {
 
   const [initialBoundary] = useState(getInitialBoundaryState);
   const [boundary, setBoundary] = useState<any>(initialBoundary.boundary);
-  const [farmCoordinates, setFarmCoordinates] = useState<[number, number]>(
+  const [farmCoordinates, setFarmCoordinates] = useState<[number, number] | null>(
     initialBoundary.center,
   );
   const [fincaBounds, setFincaBounds] = useState<LngLatBoundsTuple | undefined>(

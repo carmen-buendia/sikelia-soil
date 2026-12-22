@@ -10,11 +10,8 @@ import type {
   EvidenceAdapter,
 } from "@isola-node/rule-engine";
 import { useFincaSatellite } from "./useFincaSatellite";
+import { useFarm } from "./useFarm";
 import { useTranslations } from "@/i18n/LocaleProvider";
-
-// Finca actual (una sola). Cuando haya varias zonas con polígono
-// propio, este bloque pasa a ser un loop sobre zonas + query por polígono.
-const CURRENT_FARM = { id: "finca-assoro", name: "Finca Assoro" };
 
 // Reglas deterministas sobre índices Copernicus Sentinel-2.
 // Umbrales agronómicos estándar; ajustables por cultivo o fase.
@@ -81,11 +78,12 @@ const evidenceAdapter: EvidenceAdapter<EngineInput> = {
 
 export function useRecommendations(): RecommendationItem[] {
   const { latest, loading } = useFincaSatellite(12);
+  const { farm, loading: farmLoading } = useFarm();
   const translations = useTranslations().systemStatus.rules;
 
   return useMemo(() => {
     // Sin datos todavía → no inventamos alertas
-    if (loading) return [];
+    if (loading || farmLoading || !farm?.boundary) return [];
 
     const ndvi = latest.NDVI?.mean;
     const ndmi = latest.NDMI?.mean;
@@ -101,8 +99,8 @@ export function useRecommendations(): RecommendationItem[] {
         bsi: bsi ?? null,
       } as unknown as Record<string, number | string | boolean | null>,
       context: {
-        zoneId: CURRENT_FARM.id,
-        zoneName: CURRENT_FARM.name,
+        zoneId: farm.id,
+        zoneName: farm.name,
       },
     };
 
@@ -120,8 +118,8 @@ export function useRecommendations(): RecommendationItem[] {
     const observationDate =
       latest.NDVI?.to ??
       latest.NDMI?.to ??
-      latest.BSI?.to ??
-      new Date().toISOString();
+      latest.BSI?.to;
+    if (!observationDate) return [];
 
     const recommendations: RecommendationItem[] = [];
 
@@ -131,14 +129,14 @@ export function useRecommendations(): RecommendationItem[] {
       const isGreen = firedRule.vote === "green";
 
       recommendations.push({
-        id: `rec-${CURRENT_FARM.id}-${firedRule.ruleId}`,
+        id: `rec-${farm.id}-${firedRule.ruleId}`,
         topic: isRed ? "water" : isGreen ? "general" : "soil",
         title: ruleDef?.label ?? translations.fallbackLabel,
         description: output.explanation,
         confidence: Math.round(output.confidence * 100),
         priority: isRed ? "urgent" : isGreen ? "info" : "medium",
-        zoneId: CURRENT_FARM.id,
-        zoneName: CURRENT_FARM.name,
+        zoneId: farm.id,
+        zoneName: farm.name,
         dataSource: "copernicus",
         category: ruleDef?.criteria[0] ?? "general",
         action: output.suggestedAction ?? translations.fallbackAction,
@@ -147,5 +145,5 @@ export function useRecommendations(): RecommendationItem[] {
     }
 
     return recommendations;
-  }, [latest, loading, translations]);
+  }, [latest, loading, farmLoading, farm, translations]);
 }

@@ -5,8 +5,8 @@ export interface AnalyticsRow {
   name: string;
   icon: string;
   template: SystemTemplate;
-  shi: number;
-  amf: number;
-  glomalin: number;
+  shi: number | null;
+  amf: number | null;
+  glomalin: number | null;
   interpretation: string;
 }

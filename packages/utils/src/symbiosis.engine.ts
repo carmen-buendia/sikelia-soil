@@ -9,7 +9,6 @@ import type {
 import {
   MYCORRHIZA_HOSTS,
   evaluateHostStatus,
-  getHostById,
 } from "@sikelia-soil/core";
 
 // ============================================================================
@@ -24,33 +23,6 @@ import {
 // Nota: el micelio trabaja todo el año. Las setas son un bioindicador
 // estacional de la salud de la red fúngica, no el objetivo principal.
 // ============================================================================
-
-/**
- * Colonización medida por host (valores por defecto hasta tener sensores reales).
- * Cuando haya datos reales, sustituir por el hook de sensores.
- */
-const HOST_COLONISATION_DEFAULT: Record<string, number> = {
-  olivo: 62,
-  almendro: 50,
-  ciruelo: 45,
-  algarrobo: 48,
-  esparto: 45,
-  cereal: 30,
-  hortaliza: 35,
-  cubierta: 38,
-  pino: 60,
-};
-
-const HOST_GLOMALIN_DEFAULT: Record<string, number> = {
-  olivo: 2.1,
-  almendro: 1.9,
-  ciruelo: 1.7,
-  algarrobo: 1.8,
-  esparto: 2.1,
-  cereal: 1.5,
-  hortaliza: 1.6,
-  cubierta: 1.8,
-};
 
 export function calculateSymbiosisScore(
   input: SymbiosisInput,
@@ -84,11 +56,19 @@ export function calculateSymbiosisScore(
       Math.min(input.fungalDiversity * 8, 100) * 0.2,
   );
 
-  // 6. Red ECM (huéspedes ectomicorrícicos) — valores por defecto hasta tener sensores
-  const ecmScore = clamp(
-    (HOST_COLONISATION_DEFAULT.pino ?? 60) * 0.7 +
-      Math.min(input.fungalDiversity * 8, 100) * 0.3,
-  );
+  const measuredEcmColonisation = MYCORRHIZA_HOSTS.filter(
+    (host) => host.type === "ECM",
+  )
+    .map((host) => input.hostMeasurements?.[host.id]?.colonisation)
+    .filter((value): value is number => typeof value === "number");
+  const ecmScore = measuredEcmColonisation.length
+    ? clamp(
+        (measuredEcmColonisation.reduce((sum, value) => sum + value, 0) /
+          measuredEcmColonisation.length) *
+          0.7 +
+          Math.min(input.fungalDiversity * 8, 100) * 0.3,
+      )
+    : undefined;
 
   // 7. Score global ponderado
   const balance = 100 - Math.abs(substrateFlow - nutrientFlow);
@@ -104,13 +84,11 @@ export function calculateSymbiosisScore(
   const { category, interpretation } = interpretScore(score);
 
   // 9. Estado por host
-  const hosts: SymbiosisHostState[] = MYCORRHIZA_HOSTS.map((host) => {
-    const colonisation =
-      HOST_COLONISATION_DEFAULT[host.id] ?? host.colonisation;
-    const glomalin =
-      host.type === "AMF"
-        ? (HOST_GLOMALIN_DEFAULT[host.id] ?? host.glomalin)
-        : undefined;
+  const hosts: SymbiosisHostState[] = MYCORRHIZA_HOSTS.flatMap((host) => {
+    const measurement = input.hostMeasurements?.[host.id];
+    if (!measurement) return [];
+
+    const { colonisation, glomalin } = measurement;
     const status = evaluateHostStatus(host, colonisation, glomalin);
     return {
       id: host.id,
@@ -141,7 +119,7 @@ export function calculateSymbiosisScore(
     },
     networks: {
       amf: Math.round(amfScore),
-      ecm: Math.round(ecmScore),
+      ...(ecmScore === undefined ? {} : { ecm: Math.round(ecmScore) }),
     },
     hosts,
     interpretation,
@@ -160,10 +138,13 @@ function clamp(value: number): number {
 
 function buildMushroomNote(input: SymbiosisInput): string {
   const season = input.mushroomSeason ?? currentSeason();
-  const occurrence = input.mushroomOccurrence ?? 0;
+  const occurrence = input.mushroomOccurrence;
 
-  if (season === "otono" && occurrence > 0) {
+  if (season === "otono" && typeof occurrence === "number" && occurrence > 0) {
     return `Otoño: ${occurrence} especie${occurrence > 1 ? "s" : ""} observada${occurrence > 1 ? "s" : ""}. Bioindicador de red fúngica activa.`;
+  }
+  if (season === "otono" && occurrence === undefined) {
+    return "Otoño: aún no hay observaciones de bioindicadores registradas.";
   }
   if (season === "otono") {
     return "Otoño: temporada de fructificación. La ausencia de setas no implica red inactiva — el micelio trabaja todo el año.";

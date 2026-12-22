@@ -25,7 +25,7 @@ const CATEGORY_COLORS: Record<string, string> = {
 const DEFAULT_CATEGORY_COLOR = SOIL_COLORS.stone;
 
 interface SymbiosisCardProps {
-  result: SymbiosisResult;
+  result?: SymbiosisResult;
   variant?: "compact" | "full";
 }
 
@@ -35,6 +35,32 @@ export function SymbiosisCard({
 }: SymbiosisCardProps) {
   const language = useLocale();
   const symbiosisContent = useTranslations().ui.symbiosis;
+
+  if (!result) {
+    return (
+      <DataCard className="p-0 flex flex-col bg-card">
+        <div className="flex flex-wrap items-center justify-between p-5 border-b border-ink/10 bg-paper/50 gap-4">
+          <h3 className="text-xl font-serif font-bold text-ink">
+            {symbiosisContent.title}
+          </h3>
+          <span className="font-mono text-[10px] uppercase tracking-widest font-bold px-2 py-1 border border-ink/20 text-ink bg-paper">
+            {symbiosisContent.badge}
+          </span>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-y md:divide-y-0 divide-ink/10">
+          {[symbiosisContent.score, symbiosisContent.networkAmf, symbiosisContent.networkEcm, symbiosisContent.carbon].map((label) => (
+            <div key={label} className="p-5">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-ink/50 mb-1">
+                {label}
+              </p>
+              <p className="font-mono text-2xl font-bold text-ink">—</p>
+            </div>
+          ))}
+        </div>
+      </DataCard>
+    );
+  }
+
   const style = CATEGORY_STYLES[result.category] ?? DEFAULT_CATEGORY_STYLE;
   const barColor = CATEGORY_COLORS[result.category] ?? DEFAULT_CATEGORY_COLOR;
 
@@ -124,7 +150,7 @@ export function SymbiosisCard({
             {symbiosisContent.networkEcm}
           </p>
           <p className="font-mono text-2xl font-bold text-ink">
-            {result.networks.ecm}
+            {result.networks.ecm ?? "—"}
           </p>
           <p className="font-sans text-xs text-ink/60 mt-1">
             {symbiosisContent.networkEcmSub}

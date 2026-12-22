@@ -17,7 +17,7 @@ import {
 import Link from "next/link";
 import { useWaterData } from "@/hooks/useWaterData";
 import { getZoneColor, getZoneStatus } from "@sikelia-soil/core";
-import { Button } from "@sikelia-soil/ui";
+import { Button, DataCard } from "@sikelia-soil/ui";
 import {
   formatWateringAgo,
   formatWaterConsumptionPercent,
@@ -28,16 +28,7 @@ import { useTranslations } from "@/i18n/LocaleProvider";
 export default function WaterPage() {
   const locale = useTranslations();
   const waterContent = useTranslations().water;
-  const {
-    zones,
-    climate,
-    waterControl,
-    forecast,
-    lastReadingMinutes,
-    average,
-    criticalZones,
-    optimalZones,
-  } = useWaterData();
+  const waterData = useWaterData();
 
   const [selectedZone, setSelectedZone] = useState<string | null>(null);
   const [isWatering, setIsWatering] = useState<string | null>(null);
@@ -55,6 +46,38 @@ export default function WaterPage() {
     if (trend === "down") return waterContent.zones.trendDown;
     return waterContent.zones.trendStable;
   };
+
+  if (!waterData.hasData) {
+    return (
+      <div className="max-w-7xl mx-auto space-y-8 pb-12">
+        <div className="border-b border-ink/20 pb-6">
+          <h1 className="text-3xl font-serif font-bold text-ink flex items-center gap-3">
+            <Droplets className="w-8 h-8 text-chloro" />
+            {waterContent.header.title}
+          </h1>
+          <p className="font-mono text-xs uppercase tracking-widest text-ink/50 mt-1">
+            {waterContent.header.subtitle}
+          </p>
+        </div>
+        <DataCard className="p-8 text-center border-dashed border-ink/20">
+          <p className="font-mono text-sm text-ink/50">
+            {locale.ui.configuration.sensors.noSensors}
+          </p>
+        </DataCard>
+      </div>
+    );
+  }
+
+  const {
+    zones,
+    climate,
+    waterControl,
+    forecast,
+    lastReadingMinutes,
+    average,
+    criticalZones,
+    optimalZones,
+  } = waterData;
 
   const consumptionPercent = formatWaterConsumptionPercent(
     waterControl.consumption.current,

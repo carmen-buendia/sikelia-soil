@@ -4,9 +4,7 @@
 
 export type CopernicusLayer = "satellite" | "ndvi" | "ndwi" | "ssm" | "lst";
 
-// ----------------------------------------------------------------------------
 // Widget Data
-// ----------------------------------------------------------------------------
 
 export interface IndexMetric {
   value: string | number;
@@ -37,9 +35,7 @@ export interface CopernicusData {
   };
 }
 
-// ----------------------------------------------------------------------------
 // Map Types
-// ----------------------------------------------------------------------------
 
 export interface MapPlot {
   id: string;
@@ -55,9 +51,7 @@ export interface MapPlot {
   };
 }
 
-// ----------------------------------------------------------------------------
 // Credentials & Status Types
-// ----------------------------------------------------------------------------
 
 export type CopernicusStatus =
   | {
@@ -82,9 +76,9 @@ export interface SatelliteStatPoint {
   from: string;
   to: string;
   mean: number;
-  min: number;
-  max: number;
-  stDev: number;
+  min?: number;
+  max?: number;
+  stDev?: number;
 }
 
 export type NdviStatus = "healthy" | "attention" | "alert";

@@ -6,12 +6,8 @@ import type {
   CarbonSummary,
   DashboardData,
   DashboardKpi,
-  ZoneData,
-  ZoneStatus,
 } from "@sikelia-soil/core";
 import { useFincaSatellite } from "@/hooks/useFincaSatellite";
-
-const FINCA_AREA_HA = 0.5; // pendiente: calcular con L.GeometryUtil.geodesicArea
 
 /** Coacciona a número: number, string numérico, o array de un elemento. */
 function asNumber(v: unknown): number | null {
@@ -30,50 +26,12 @@ function pointMean(p: unknown): number | null {
   return asNumber((p as { mean?: unknown }).mean);
 }
 
-// SHI satelital provisional (0-100), determinista y auditable.
-// Sustituir por SHI de laboratorio cuando exista muestreo.
-function satelliteSHI(
-  ndvi: number | null,
-  ndmi: number | null,
-  bsi: number | null,
-): number | null {
-  const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
-  const parts: { w: number; v: number }[] = [];
-  if (ndvi != null) parts.push({ w: 0.55, v: clamp01(ndvi / 0.8) });
-  if (ndmi != null) parts.push({ w: 0.3, v: clamp01((ndmi + 0.2) / 0.7) });
-  if (bsi != null) parts.push({ w: 0.15, v: 1 - clamp01(bsi / 0.4) });
-  const totalW = parts.reduce((s, p) => s + p.w, 0);
-  if (totalW === 0) return null;
-  const score = parts.reduce((s, p) => s + p.w * p.v, 0) / totalW;
-  return Math.round(score * 100);
-}
-
-function statusFromNdvi(mean: number | null): ZoneStatus | "unknown" {
-  if (mean == null) return "unknown";
-  if (mean >= 0.5) return "healthy";
-  if (mean >= 0.35) return "attention";
-  return "alert";
-}
-
 export function useDashboardData() {
   const { loading, error, latest } = useFincaSatellite(12);
-  const ndvi = latest.NDVI;
-  const ndmi = latest.NDMI;
-  const bsi = latest.BSI;
-
-  const ndviMean = pointMean(ndvi);
-  const ndmiMean = pointMean(ndmi);
-  const bsiMean = pointMean(bsi);
-
-  const shiSat = satelliteSHI(ndviMean, ndmiMean, bsiMean);
+  const ndviMean = pointMean(latest.NDVI);
 
   const kpis: DashboardKpi[] = useMemo(
     () => [
-      {
-        id: "kpi-soil-health",
-        value: shiSat != null ? `${shiSat}/100` : "—",
-        icon: "leaf",
-      },
       {
         id: "kpi-ndvi",
         value: ndviMean != null ? ndviMean.toFixed(2) : "—",
@@ -84,32 +42,16 @@ export function useDashboardData() {
       { id: "kpi-co2", value: "—", icon: "trees" },
       { id: "kpi-mycorrhiza", value: "—", icon: "activity" },
     ],
-    [shiSat, ndviMean],
+    [ndviMean],
   );
 
-  const zones: ZoneData[] = useMemo(() => {
-    if (!ndvi || ndviMean == null) return [];
-    return [
-      {
-        id: "finca-assoro",
-        name: "Finca Assoro",
-        icon: "🌱",
-        areaHa: FINCA_AREA_HA,
-        soilHealth: shiSat,
-        moisture: null,
-        organicCarbon: null,
-        mycorrhizae: null,
-        status: statusFromNdvi(ndviMean),
-        lastObservation: ndvi.to,
-      },
-    ];
-  }, [ndvi, ndviMean, shiSat]);
+  const zones = useMemo<DashboardData["zones"]>(() => [], []);
 
   const carbon: CarbonSummary = useMemo(
     () => ({
       organicCarbonPercent: null,
       bulkDensity: null,
-      depth: 30,
+      depth: null,
       co2Sequestration: null,
     }),
     [],
@@ -122,7 +64,7 @@ export function useDashboardData() {
         avgHumidity: null,
         avgTemperature: null,
         avgLight: null,
-        activeAlerts: 0, // lo calcula el motor
+        activeAlerts: null,
       },
       zones,
     };

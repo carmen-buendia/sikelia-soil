@@ -48,8 +48,8 @@ interface Sentinel2BlockProps {
   className?: string;
 }
 
-function fmt(n: number, decimals = 2): string {
-  return n.toFixed(decimals);
+function fmt(n: number | undefined, decimals = 2): string {
+  return n == null ? "—" : n.toFixed(decimals);
 }
 
 function formatSceneDate(iso: string, locale: string): string {

@@ -44,7 +44,10 @@ export function SystemStatusCard({
           ? XCircle
           : HelpCircle;
 
-  const confidencePct = Math.round(output.confidence * 100);
+  const confidencePct =
+    output.sourcesUsed.length > 0
+      ? Math.round(output.confidence * 100)
+      : null;
   const moreRulesCount = output.firedRules.length - 4;
 
   // Detecta si en las fuentes usadas o reglas disparadas ya participa el cuaderno de campo
@@ -166,12 +169,14 @@ export function SystemStatusCard({
             <span className="text-ink/60">
               {locale.systemStatus.confidence}
             </span>
-            <span className="text-ink">{confidencePct}%</span>
+            <span className="text-ink">
+              {confidencePct == null ? "—" : `${confidencePct}%`}
+            </span>
           </div>
           <div className="w-full h-2 bg-ink/10 border border-ink/20 overflow-hidden">
             <div
               className={`h-full ${stateStyle.dot} transition-all duration-700 ease-out`}
-              style={{ width: `${confidencePct}%` }}
+              style={{ width: `${confidencePct ?? 0}%` }}
             />
           </div>
         </div>

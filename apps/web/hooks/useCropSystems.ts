@@ -3,14 +3,8 @@
 
 import { useState, useEffect, useCallback } from "react";
 import type { CropSystem } from "@sikelia-soil/core";
-import { buildCoverFallowPreset } from "@sikelia-soil/core";
 
 const STORAGE_KEY = "sikelia-soil:crop-systems";
-const isDemoMode = process.env.NEXT_PUBLIC_DEMO_MODE !== "false";
-
-function getDefaultState(): CropSystem[] {
-  return isDemoMode ? [buildCoverFallowPreset()] : [];
-}
 
 function readFromStorage(): CropSystem[] | null {
   if (typeof window === "undefined") return null;
@@ -19,22 +13,9 @@ function readFromStorage(): CropSystem[] | null {
     if (!item) return null;
     const parsed = JSON.parse(item) as CropSystem[];
 
-    // Sanea métricas mock persistidas de versiones anteriores:
-    // SHI/AMF/glomalina/NDVI no pueden venir del sistema hasta que
-    // exista laboratorio/sensor/polígono propio. Los dejamos vacíos.
-    return parsed.map((s) => ({
-      ...s,
-      metrics: {
-        ...s.metrics,
-        shi: undefined,
-        amf: undefined,
-        glomalin: undefined,
-        ndvi: undefined,
-      },
-      // Limpia subCrops/series que se generaban con mocks en el formulario
-      subCrops: [],
-      series: [],
-    }));
+    return parsed.filter(
+      (system) => system.id !== "preset-barbecho-mediterraneo",
+    );
   } catch (error) {
     console.warn(`Error reading localStorage key "${STORAGE_KEY}":`, error);
     return null;
@@ -42,7 +23,7 @@ function readFromStorage(): CropSystem[] | null {
 }
 
 export function useCropSystems() {
-  const [systems, setSystems] = useState<CropSystem[]>(getDefaultState);
+  const [systems, setSystems] = useState<CropSystem[]>([]);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {

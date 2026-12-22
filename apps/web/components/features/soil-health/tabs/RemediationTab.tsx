@@ -7,8 +7,6 @@ import type { CropSystem } from "@sikelia-soil/core";
 import { DataCard } from "@sikelia-soil/ui";
 import { useTranslations } from "@/i18n/LocaleProvider";
 
-const DEFAULT_THRESHOLDS = { lead: 100, cadmium: 5, hydrocarbons: 50 };
-
 export function RemediationTab({ systems }: { systems: CropSystem[] }) {
   const remediationContent = useTranslations().content.soilHealthTabs.remediation;
   if (systems.length === 0) {
@@ -24,26 +22,39 @@ export function RemediationTab({ systems }: { systems: CropSystem[] }) {
 
   const currentSystem = systems[0];
   const metrics = currentSystem.metrics;
+  const hasMeasuredContamination = [
+    metrics.lead,
+    metrics.cadmium,
+    metrics.hydrocarbons,
+  ].some((value) => typeof value === "number" && Number.isFinite(value));
 
-  const leadLimit = metrics.leadThreshold ?? DEFAULT_THRESHOLDS.lead;
-  const cadmiumLimit = metrics.cadmiumThreshold ?? DEFAULT_THRESHOLDS.cadmium;
-  const hydroLimit =
-    metrics.hydrocarbonsThreshold ?? DEFAULT_THRESHOLDS.hydrocarbons;
+  const leadLimit = metrics.leadThreshold;
+  const cadmiumLimit = metrics.cadmiumThreshold;
+  const hydroLimit = metrics.hydrocarbonsThreshold;
 
   const pctOfThreshold = [
     {
       name: remediationContent.lead,
-      current: Math.round(((metrics.lead ?? 0) / leadLimit) * 100),
+      current:
+        metrics.lead !== undefined && leadLimit !== undefined
+          ? Math.round((metrics.lead / leadLimit) * 100)
+          : null,
       color: SOIL_COLORS.chloro,
     },
     {
       name: remediationContent.cadmium,
-      current: Math.round(((metrics.cadmium ?? 0) / cadmiumLimit) * 100),
+      current:
+        metrics.cadmium !== undefined && cadmiumLimit !== undefined
+          ? Math.round((metrics.cadmium / cadmiumLimit) * 100)
+          : null,
       color: SOIL_COLORS.solar,
     },
     {
       name: remediationContent.hydrocarbons,
-      current: Math.round(((metrics.hydrocarbons ?? 0) / hydroLimit) * 100),
+      current:
+        metrics.hydrocarbons !== undefined && hydroLimit !== undefined
+          ? Math.round((metrics.hydrocarbons / hydroLimit) * 100)
+          : null,
       color: SOIL_COLORS.stone,
     },
   ];
@@ -63,7 +74,7 @@ export function RemediationTab({ systems }: { systems: CropSystem[] }) {
             {currentSystem.region ?? remediationContent.unknownRegion}
           </p>
           <p className="font-sans text-sm text-ink/80">
-            {remediationContent.currentState}
+            {hasMeasuredContamination ? remediationContent.currentState : "—"}
           </p>
         </div>
       </DataCard>
@@ -71,17 +82,17 @@ export function RemediationTab({ systems }: { systems: CropSystem[] }) {
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
         <MetricCard
           label={remediationContent.lead}
-          current={metrics.lead ?? 0}
+          current={metrics.lead}
           limit={leadLimit}
         />
         <MetricCard
           label={remediationContent.cadmium}
-          current={metrics.cadmium ?? 0}
+          current={metrics.cadmium}
           limit={cadmiumLimit}
         />
         <MetricCard
           label={remediationContent.hydrocarbons}
-          current={metrics.hydrocarbons ?? 0}
+          current={metrics.hydrocarbons}
           limit={hydroLimit}
         />
       </div>
@@ -93,27 +104,35 @@ export function RemediationTab({ systems }: { systems: CropSystem[] }) {
         <p className="font-mono text-xs text-ink/60 mb-4">
           {remediationContent.chart2Desc}
         </p>
-        <SoilChart
-          type="column"
-          categories={pctOfThreshold.map((p) => p.name)}
-          series={[
-            {
-              name: remediationContent.series.currentPct,
-              data: pctOfThreshold.map((p) => p.current),
-              color: SOIL_COLORS.chloro,
-            },
-            {
-              name: remediationContent.series.threshold100,
-              data: pctOfThreshold.map(() => 100),
-              color: SOIL_COLORS.stone,
-              type: "line",
-            },
-          ]}
-          yAxisLabel="%"
-          yAxisUnit="%"
-          height={280}
-          legend
-        />
+        {pctOfThreshold.some((point) => point.current !== null) ? (
+          <SoilChart
+            type="column"
+            categories={pctOfThreshold.map((point) => point.name)}
+            series={[
+              {
+                name: remediationContent.series.currentPct,
+                data: pctOfThreshold.map((point) => point.current),
+                color: SOIL_COLORS.chloro,
+              },
+              {
+                name: remediationContent.series.threshold100,
+                data: pctOfThreshold.map((point) =>
+                  point.current === null ? null : 100,
+                ),
+                color: SOIL_COLORS.stone,
+                type: "line",
+              },
+            ]}
+            yAxisLabel="%"
+            yAxisUnit="%"
+            height={280}
+            legend
+          />
+        ) : (
+          <p className="h-[280px] flex items-center justify-center font-mono text-2xl text-ink/40">
+            —
+          </p>
+        )}
       </DataCard>
     </div>
   );
@@ -125,12 +144,15 @@ function MetricCard({
   limit,
 }: {
   label: string;
-  current: number;
-  limit: number;
+  current?: number;
+  limit?: number;
 }) {
   const remediationContent = useTranslations().content.soilHealthTabs.remediation;
-  const isSafe = current <= limit;
-  const pct = Math.round((current / limit) * 100);
+  const isMeasured = current !== undefined && Number.isFinite(current);
+  const hasLimit = limit !== undefined && Number.isFinite(limit);
+  const isSafe = isMeasured && hasLimit && current <= limit;
+  const pct =
+    isMeasured && hasLimit ? Math.round((current / limit) * 100) : null;
 
   return (
     <DataCard
@@ -141,19 +163,23 @@ function MetricCard({
         <span className="font-mono text-[10px] uppercase tracking-wider text-ink/60">
           {label}
         </span>
-        {isSafe ? (
-          <TrendingDown className="w-4 h-4 text-chloro" />
-        ) : (
-          <AlertTriangle className="w-4 h-4 text-solar" />
-        )}
+        {isMeasured &&
+          hasLimit &&
+          (isSafe ? (
+            <TrendingDown className="w-4 h-4 text-chloro" />
+          ) : (
+            <AlertTriangle className="w-4 h-4 text-solar" />
+          ))}
       </div>
       <p
-        className={`font-mono text-2xl font-bold ${isSafe ? "text-chloro" : "text-solar"}`}
+        className={`font-mono text-2xl font-bold ${isMeasured && hasLimit ? (isSafe ? "text-chloro" : "text-solar") : "text-ink"}`}
       >
-        {current} mg/kg
+        {isMeasured ? `${current} mg/kg` : "—"}
       </p>
       <p className="font-sans text-[10px] text-ink/50 mt-1">
-        {remediationContent.limit}: {limit} mg/kg ({pct}%)
+        {hasLimit
+          ? `${remediationContent.limit}: ${limit} mg/kg${pct === null ? "" : ` (${pct}%)`}`
+          : "—"}
       </p>
     </DataCard>
   );
