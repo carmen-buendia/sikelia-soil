@@ -2,59 +2,38 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type {
-  RecommendationItem,
-  RecommendationPriority,
-} from "@sikelia-soil/core";
-import { getLocale } from "@sikelia-soil/core";
 import { RecommendationCard } from "./RecommendationCard";
 import { Button, DataCard } from "@sikelia-soil/ui";
-
-const locale = getLocale("es");
-const recommendationsContent = locale.ui.recommendations;
-
-type TopicFilter = "all" | "soil" | "water";
-type PriorityFilter = "all" | RecommendationPriority;
-
-interface RecommendationsListProps {
-  recommendations: RecommendationItem[];
-  onAction?: (id: string) => void;
-  highlightId?: string | null;
-}
-
-const PRIORITY_ORDER: Record<RecommendationPriority, number> = {
-  urgent: 5,
-  high: 4,
-  medium: 3,
-  low: 2,
-  info: 1,
-};
+import { useTranslations } from "@/i18n/LocaleProvider";
+import {
+  countRecommendations,
+  filterAndSortRecommendations,
+  type PriorityFilter,
+  type RecommendationsListProps,
+  type TopicFilter,
+} from "./recommendations.utils";
 
 export function RecommendationsList({
   recommendations,
   onAction,
   highlightId,
 }: RecommendationsListProps) {
+  const recommendationsContent = useTranslations().ui.recommendations;
   const [topicFilter, setTopicFilter] = useState<TopicFilter>("all");
   const [priorityFilter, setPriorityFilter] = useState<PriorityFilter>("all");
 
-  const filtered = useMemo(() => {
-    return recommendations
-      .filter((r) => topicFilter === "all" || r.topic === topicFilter)
-      .filter((r) => priorityFilter === "all" || r.priority === priorityFilter)
-      .sort((a, b) => {
-        const p = PRIORITY_ORDER[b.priority] - PRIORITY_ORDER[a.priority];
-        return p !== 0 ? p : b.confidence - a.confidence;
-      });
-  }, [recommendations, topicFilter, priorityFilter]);
+  const filtered = useMemo(
+    () =>
+      filterAndSortRecommendations(
+        recommendations,
+        topicFilter,
+        priorityFilter,
+      ),
+    [recommendations, topicFilter, priorityFilter],
+  );
 
   const counts = useMemo(
-    () => ({
-      total: recommendations.length,
-      urgent: recommendations.filter((r) => r.priority === "urgent").length,
-      soil: recommendations.filter((r) => r.topic === "soil").length,
-      water: recommendations.filter((r) => r.topic === "water").length,
-    }),
+    () => countRecommendations(recommendations),
     [recommendations],
   );
 

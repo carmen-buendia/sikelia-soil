@@ -18,6 +18,7 @@ import type {
 import { useFincaSatellite } from "./useFincaSatellite";
 import { useFarm } from "./useFarm";
 import { buildEngineEvidence } from "@/lib/buildEngineEvidence";
+import { useTranslations } from "@/i18n/LocaleProvider";
 
 export interface BioindicatorEntry {
   id: string;
@@ -33,10 +34,9 @@ export interface ActiveFarmMeta {
   areaM2?: number;
 }
 
-const BASE_RULES: EngineRule[] = [
+const BASE_RULES: Omit<EngineRule, "label">[] = [
   {
     id: "sat-water-stress",
-    label: "Posible estrés hídrico (Satélite)",
     conditions: [{ field: "ndmi", operator: "lessThan", value: 0.05 }],
     votesFor: "red",
     baseConfidence: 0.85,
@@ -46,7 +46,6 @@ const BASE_RULES: EngineRule[] = [
   },
   {
     id: "sat-water-attention",
-    label: "Humedad vegetal baja (Satélite)",
     conditions: [{ field: "ndmi", operator: "lessThan", value: 0.12 }],
     votesFor: "yellow",
     baseConfidence: 0.75,
@@ -56,7 +55,6 @@ const BASE_RULES: EngineRule[] = [
   },
   {
     id: "sat-soil-erosion",
-    label: "Aumento de suelo desnudo (Satélite)",
     conditions: [{ field: "bsi", operator: "greaterThan", value: 0.25 }],
     votesFor: "yellow",
     baseConfidence: 0.8,
@@ -66,7 +64,6 @@ const BASE_RULES: EngineRule[] = [
   },
   {
     id: "sat-vigor-low",
-    label: "Vigor vegetal bajo (Satélite)",
     conditions: [{ field: "ndvi", operator: "lessThan", value: 0.35 }],
     votesFor: "yellow",
     baseConfidence: 0.85,
@@ -76,7 +73,6 @@ const BASE_RULES: EngineRule[] = [
   },
   {
     id: "sat-healthy",
-    label: "Finca en estado saludable (Satélite)",
     conditions: [
       { field: "ndvi", operator: "greaterThan", value: 0.5 },
       { field: "ndmi", operator: "greaterThan", value: 0.1 },
@@ -90,7 +86,6 @@ const BASE_RULES: EngineRule[] = [
   },
   {
     id: "sat-vegetation-ok",
-    label: "Vigor vegetal adecuado (Satélite)",
     conditions: [{ field: "ndvi", operator: "greaterThan", value: 0.5 }],
     votesFor: "green",
     baseConfidence: 0.7,
@@ -102,7 +97,6 @@ const BASE_RULES: EngineRule[] = [
   // --- MOTOR 2: BIOINDICADORES DE CAMPO (pendiente de cuaderno de campo) ---
   {
     id: "bio-soil-critical",
-    label: "Degradación biológica / compactación en campo",
     conditions: [{ field: "bioScoreAvg", operator: "lessThan", value: 2.2 }],
     votesFor: "red",
     baseConfidence: 0.92,
@@ -112,7 +106,6 @@ const BASE_RULES: EngineRule[] = [
   },
   {
     id: "bio-soil-attention",
-    label: "Bioindicadores de campo en alerta moderada",
     conditions: [{ field: "bioScoreAvg", operator: "lessThan", value: 3.2 }],
     votesFor: "yellow",
     baseConfidence: 0.84,
@@ -122,7 +115,6 @@ const BASE_RULES: EngineRule[] = [
   },
   {
     id: "bio-soil-healthy",
-    label: "Actividad biológica y estructura óptimas en campo",
     conditions: [{ field: "bioScoreAvg", operator: "greaterThan", value: 3.8 }],
     votesFor: "green",
     baseConfidence: 0.92,
@@ -164,6 +156,7 @@ function calibrateRulesWithFieldLearning(
 function createDualEngineAdapter(
   hasSatellite: boolean,
   hasFieldData: boolean,
+  conflictDescription: string,
 ): EvidenceAdapter<EngineInput> {
   return {
     read: (input, path) => {
@@ -182,8 +175,7 @@ function createDualEngineAdapter(
             ruleIds: ["sat-healthy", "bio-soil-critical"],
             sources: ["sentinel2", "observation"],
             resolution: "weighted",
-            description:
-              "El satélite muestra vigor superficial alto, pero los bioindicadores de campo alertan de estrés o compactación en suelo.",
+            description: conflictDescription,
           },
         ];
       }
@@ -209,6 +201,7 @@ export function useTodayEngine(
   externalObservations?: BioindicatorEntry[],
   activeFarm?: ActiveFarmMeta | null,
 ): UseTodayEngineReturn {
+  const translations = useTranslations().systemStatus;
   const { latest, series } = useFincaSatellite(12);
   const { farm: farmFromHook } = useFarm();
 
@@ -267,10 +260,10 @@ export function useTodayEngine(
       ...ENGINE_CONTEXT_DEFAULT,
       farmId: resolvedFarm?.id ?? "unconfigured",
       scopeId: resolvedFarm?.id ?? "unconfigured",
-      scopeName: resolvedFarm?.name ?? "Sin parcela configurada",
+      scopeName: resolvedFarm?.name ?? translations.unconfiguredFarm,
       areaM2: resolvedFarm?.areaM2,
     }),
-    [resolvedFarm],
+    [resolvedFarm, translations.unconfiguredFarm],
   );
 
   const learningMeta = useMemo<FieldLearningMeta>(() => {
@@ -286,8 +279,15 @@ export function useTodayEngine(
   }, [observations]);
 
   const output = useMemo(() => {
+    const localizedRules = BASE_RULES.map((rule) => ({
+      ...rule,
+      label:
+        translations.rules.labels[
+          rule.id as keyof typeof translations.rules.labels
+        ] ?? rule.id,
+    }));
     const calibratedRules = calibrateRulesWithFieldLearning(
-      BASE_RULES,
+      localizedRules,
       observations,
     );
     const hasSatellite = ndvi !== null || ndmi !== null || bsi !== null;
@@ -307,9 +307,13 @@ export function useTodayEngine(
     return decide(
       input,
       calibratedRules,
-      createDualEngineAdapter(hasSatellite, hasFieldData),
+      createDualEngineAdapter(
+        hasSatellite,
+        hasFieldData,
+        translations.rules.conflictDescription,
+      ),
     );
-  }, [ndvi, ndmi, bsi, bioScoreAvg, observations, context]);
+  }, [ndvi, ndmi, bsi, bioScoreAvg, observations, context, translations]);
 
   return { output, context, evidence, learningMeta };
 }

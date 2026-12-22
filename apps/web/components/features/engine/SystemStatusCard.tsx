@@ -1,4 +1,5 @@
-import { getLocale, SystemStatusCardProps } from "@sikelia-soil/core";
+import { type SystemStatusCardProps } from "@sikelia-soil/core";
+import { useTranslations } from "@/i18n/LocaleProvider";
 import {
   ENGINE_STATE_THEME,
   SOURCE_META,
@@ -32,7 +33,7 @@ export function SystemStatusCard({
 }: SystemStatusCardProps) {
   const [whyOpen, setWhyOpen] = useState(false);
   const stateStyle = ENGINE_STATE_THEME[output.state];
-  const locale = getLocale("es");
+  const locale = useTranslations();
 
   const StateIcon =
     output.state === "green"
@@ -81,7 +82,7 @@ export function SystemStatusCard({
         <span
           className={`text-[10px] px-2 py-1 border font-mono font-bold uppercase tracking-widest ${stateStyle.badge}`}
         >
-          {stateStyle.label}
+          {locale.systemStatus.stateLabels[output.state]}
         </span>
       </div>
 
@@ -130,7 +131,10 @@ export function SystemStatusCard({
                   🌡️ {evidence.weather.tempMaxC}° / {evidence.weather.tempMinC}°
                 </span>
                 <span className="w-px h-3 bg-ink/20" />
-                <span>💧 Lluvia 72h: {evidence.weather.rainNext72hMm} mm</span>
+                <span>
+                  💧 {locale.systemStatus.card.rain72h}:{" "}
+                  {evidence.weather.rainNext72hMm} mm
+                </span>
               </div>
             )}
 
@@ -217,14 +221,18 @@ export function SystemStatusCard({
           {output.sourcesUsed.map((source) => {
             const sourceMeta = SOURCE_META[source] ?? DEFAULT_SOURCE_META;
             const SourceIcon = sourceMeta.Icon;
+            const sourceLabel =
+              locale.systemStatus.sourceLabels[
+                source as keyof typeof locale.systemStatus.sourceLabels
+              ] ?? locale.systemStatus.sourceLabels.unknown;
             return (
               <span
                 key={source}
                 className="inline-flex items-center gap-2 px-2.5 py-1.5 bg-card border border-ink/10 font-mono text-[10px] uppercase tracking-wider text-ink/60"
-                title={sourceMeta.label}
+                title={sourceLabel}
               >
                 <SourceIcon className="w-3.5 h-3.5 text-ink/40" />
-                {sourceMeta.label}
+                {sourceLabel}
               </span>
             );
           })}
@@ -257,14 +265,14 @@ export function SystemStatusCard({
           <Brain className="w-3.5 h-3.5 text-chloro shrink-0" />
           <span className="font-mono text-[10px] uppercase tracking-widest text-ink/70">
             {hasFieldEngine
-              ? `${locale.systemStatus.autoLearning} · ${learningMeta?.calibratedCycles ?? 1} ciclos calibrados`
-              : "Motor 2 (Bioindicadores) pendiente de registros en cuaderno"}
+              ? `${locale.systemStatus.autoLearning} · ${learningMeta?.calibratedCycles ?? 1} ${locale.systemStatus.card.calibratedCycles}`
+              : locale.systemStatus.card.bioindicatorEnginePending}
           </span>
         </div>
         <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider">
           <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-paper border border-ink/15 text-ink/70">
             <Satellite className="w-3 h-3 text-chloro" />
-            M1: Teledetección
+            {locale.systemStatus.card.engineOne}
           </span>
           <span
             className={`inline-flex items-center gap-1 px-2 py-0.5 border ${
@@ -274,7 +282,8 @@ export function SystemStatusCard({
             }`}
           >
             <BookOpen className="w-3 h-3" />
-            M2: Campo ({learningMeta?.bioindicatorCount ?? 0})
+            {locale.systemStatus.card.engineTwo} (
+            {learningMeta?.bioindicatorCount ?? 0})
           </span>
         </div>
       </div>

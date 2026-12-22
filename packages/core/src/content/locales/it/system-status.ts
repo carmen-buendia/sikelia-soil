@@ -1,0 +1,80 @@
+// packages/core/src/content/locales/it/system-status.ts
+export const systemStatus = {
+  action: {
+    green: "Nessun intervento richiesto",
+    red: "Intervento consigliato",
+    unknown: "Raccogliere più dati",
+    yellow: "Monitorare",
+  },
+  autoLearning:
+    "Questo sistema valuta lo stato continuamente. Senza intervento manuale.",
+  confidence: "Attendibilità del sistema",
+  explanationIntro: {
+    green: "Il sistema si trova in una fase stabile:",
+    red: "Segnali chiari richiedono attenzione:",
+    unknown: "Non ci sono dati sufficienti per valutare lo stato.",
+    yellow: "Segnali che conviene monitorare:",
+  },
+  header: "Stato del sistema",
+  moreRules: "+{count} altre",
+  phase: {
+    green: "Fase di accumulo",
+    red: "Fase di stress",
+    unknown: "Stato indeterminato",
+    yellow: "Fase di transizione",
+  },
+  rulesActive: "Regole attive",
+  sourcesInConflict: "Fonti in disaccordo",
+  stateLabels: {
+    green: "Tutto in ordine",
+    yellow: "Attenzione",
+    red: "Azione richiesta",
+    unknown: "Senza dati",
+  },
+  sourceLabels: {
+    sentinel1: "Sentinel-1",
+    sentinel2: "Sentinel-2",
+    sentinel3: "Sentinel-3",
+    iot: "Sensor IoT",
+    weather: "Meteo",
+    historical: "Storico",
+    observation: "Osservazione",
+    unknown: "Sconosciuto",
+  },
+  card: {
+    rain72h: "Pioggia 72h",
+    calibratedCycles: "cicli calibrati",
+    bioindicatorEnginePending:
+      "Motore 2 (Bioindicatori) in attesa di registrazioni nel quaderno",
+    engineOne: "M1: Telerilevamento",
+    engineTwo: "M2: Campo",
+  },
+  whyPanel: {
+    activeRules: "Regole attivate",
+    vote: "voto",
+    conflictingSources: "Fonti in disaccordo",
+    resolution: "Riscontro",
+    engine: "Motore",
+    sources: "Fonti",
+    rules: "Regole",
+  },
+  rules: {
+    labels: {
+      "sat-water-stress": "Possibile stress idrico (Satellite)",
+      "sat-water-attention": "Umidità vegetale bassa (Satellite)",
+      "sat-soil-erosion": "Aumento del suolo nudo (Satellite)",
+      "sat-vigor-low": "Basso vigore vegetale (Satellite)",
+      "sat-healthy": "Azienda in stato sano (Satellite)",
+      "sat-vegetation-ok": "Vigore vegetale adeguato (Satellite)",
+      "bio-soil-critical": "Degrado biologico / compattazione sul campo",
+      "bio-soil-attention": "Bioindicatori di campo in allerta moderata",
+      "bio-soil-healthy": "Attività biologica e struttura ottimali sul campo",
+    },
+    fallbackLabel: "Allerta satellitare",
+    fallbackAction: "Controlla l'azienda",
+    conflictDescription:
+      "Il satellite mostra un alto vigore superficiale, ma i bioindicatori sul campo segnalano stress o compattazione del suolo.",
+  },
+  unconfiguredFarm: "Nessun appezzamento configurato",
+  why: "Perché?",
+} as const;

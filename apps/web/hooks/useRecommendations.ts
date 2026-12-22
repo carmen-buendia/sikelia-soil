@@ -10,6 +10,7 @@ import type {
   EvidenceAdapter,
 } from "@isola-node/rule-engine";
 import { useFincaSatellite } from "./useFincaSatellite";
+import { useTranslations } from "@/i18n/LocaleProvider";
 
 // Finca actual (una sola). Cuando haya varias zonas con polígono
 // propio, este bloque pasa a ser un loop sobre zonas + query por polígono.
@@ -17,10 +18,9 @@ const CURRENT_FARM = { id: "finca-assoro", name: "Finca Assoro" };
 
 // Reglas deterministas sobre índices Copernicus Sentinel-2.
 // Umbrales agronómicos estándar; ajustables por cultivo o fase.
-const RECOMMENDATION_RULES: EngineRule[] = [
+const RECOMMENDATION_RULES: Omit<EngineRule, "label">[] = [
   {
     id: "sat-water-stress",
-    label: "Posible estrés hídrico",
     conditions: [{ field: "ndmi", operator: "lessThan", value: 0.05 }],
     votesFor: "red",
     baseConfidence: 0.85,
@@ -30,7 +30,6 @@ const RECOMMENDATION_RULES: EngineRule[] = [
   },
   {
     id: "sat-water-attention",
-    label: "Humedad vegetal baja",
     conditions: [{ field: "ndmi", operator: "lessThan", value: 0.15 }],
     votesFor: "yellow",
     baseConfidence: 0.75,
@@ -40,7 +39,6 @@ const RECOMMENDATION_RULES: EngineRule[] = [
   },
   {
     id: "sat-soil-erosion",
-    label: "Aumento de suelo desnudo",
     conditions: [{ field: "bsi", operator: "greaterThan", value: 0.25 }],
     votesFor: "yellow",
     baseConfidence: 0.8,
@@ -50,7 +48,6 @@ const RECOMMENDATION_RULES: EngineRule[] = [
   },
   {
     id: "sat-vigor-low",
-    label: "Vigor vegetal bajo",
     conditions: [{ field: "ndvi", operator: "lessThan", value: 0.35 }],
     votesFor: "yellow",
     baseConfidence: 0.85,
@@ -60,7 +57,6 @@ const RECOMMENDATION_RULES: EngineRule[] = [
   },
   {
     id: "sat-healthy",
-    label: "Finca en estado saludable",
     conditions: [
       { field: "ndvi", operator: "greaterThan", value: 0.5 },
       { field: "ndmi", operator: "greaterThan", value: 0.2 },
@@ -85,6 +81,7 @@ const evidenceAdapter: EvidenceAdapter<EngineInput> = {
 
 export function useRecommendations(): RecommendationItem[] {
   const { latest, loading } = useFincaSatellite(12);
+  const translations = useTranslations().systemStatus.rules;
 
   return useMemo(() => {
     // Sin datos todavía → no inventamos alertas
@@ -109,7 +106,14 @@ export function useRecommendations(): RecommendationItem[] {
       },
     };
 
-    const output = decide(input, RECOMMENDATION_RULES, evidenceAdapter);
+    const rules: EngineRule[] = RECOMMENDATION_RULES.map((rule) => ({
+      ...rule,
+      label:
+        translations.labels[
+          rule.id as keyof typeof translations.labels
+        ] ?? rule.id,
+    }));
+    const output = decide(input, rules, evidenceAdapter);
     if (output.firedRules.length === 0) return [];
 
     // Fecha real de la escena (fin de la ventana de agregación)
@@ -122,16 +126,14 @@ export function useRecommendations(): RecommendationItem[] {
     const recommendations: RecommendationItem[] = [];
 
     for (const firedRule of output.firedRules) {
-      const ruleDef = RECOMMENDATION_RULES.find(
-        (r) => r.id === firedRule.ruleId,
-      );
+      const ruleDef = rules.find((rule) => rule.id === firedRule.ruleId);
       const isRed = firedRule.vote === "red";
       const isGreen = firedRule.vote === "green";
 
       recommendations.push({
         id: `rec-${CURRENT_FARM.id}-${firedRule.ruleId}`,
         topic: isRed ? "water" : isGreen ? "general" : "soil",
-        title: ruleDef?.label ?? "Alerta satelital",
+        title: ruleDef?.label ?? translations.fallbackLabel,
         description: output.explanation,
         confidence: Math.round(output.confidence * 100),
         priority: isRed ? "urgent" : isGreen ? "info" : "medium",
@@ -139,11 +141,11 @@ export function useRecommendations(): RecommendationItem[] {
         zoneName: CURRENT_FARM.name,
         dataSource: "copernicus",
         category: ruleDef?.criteria[0] ?? "general",
-        action: output.suggestedAction ?? "Revisar la finca",
+        action: output.suggestedAction ?? translations.fallbackAction,
         createdAt: observationDate,
       } as unknown as RecommendationItem);
     }
 
     return recommendations;
-  }, [latest, loading]);
+  }, [latest, loading, translations]);
 }

@@ -10,6 +10,10 @@ import type {
   SeriesOption,
   YAXisComponentOption,
 } from "echarts";
+import type {
+  SoilChartProps,
+  SoilChartType,
+} from "./soil-chart.types";
 
 // ============================================================================
 // Paleta SikeliaSoil (Sintropic UI)
@@ -24,62 +28,12 @@ export const SOIL_COLORS = {
   red: "#ef4444", // Rojo alerta
   blue: "#3E7CB1", // Azul apagado (para datos de agua)
   stone: "#B8B8B8", // Gris neutro
-  // ── Alias legacy (pendiente de migrar YearCycleChart en refactor/ui-cleanup) ──
-  /** @deprecated usa `chloro` */
-  olive: "#4F7A5C",
-  /** @deprecated usa `blue` */
-  green: "#3E7CB1",
-  /** @deprecated usa `solar` */
-  wheat: "#E69A45",
-  /** @deprecated usa `red` */
-  terracotta: "#ef4444",
 } as const;
 
 // ============================================================================
 // Tipos
 // ============================================================================
 
-export type SoilChartType =
-  | "line"
-  | "area"
-  | "column"
-  | "spline"
-  | "bar"
-  | "radar"
-  | "pie";
-
-export type SoilChartSeries = {
-  name: string;
-  data: (number | string | null)[];
-  color?: string;
-  type?: SoilChartType;
-  yAxis?: number;
-};
-
-export type SoilChartProps = {
-  type?: SoilChartType;
-  series: SoilChartSeries[];
-  categories?: string[];
-  title?: string;
-  subtitle?: string;
-  yAxisLabel?: string;
-  yAxisUnit?: string;
-  yAxisMax?: number;
-  yAxisMin?: number;
-  height?: number;
-  stacked?: boolean;
-  legend?: boolean;
-  secondaryYAxis?: {
-    label: string;
-    unit?: string;
-    opposite?: boolean;
-  };
-  thresholdLine?: {
-    value: number;
-    color?: string;
-    label?: string;
-  };
-};
 
 // ============================================================================
 // Helpers

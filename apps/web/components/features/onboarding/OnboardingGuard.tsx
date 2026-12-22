@@ -3,12 +3,10 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
-
-interface FetchResult {
-  ok: boolean;
-  status: number;
-  data: unknown;
-}
+import {
+  getMissingOnboardingSteps,
+  type FetchResult,
+} from "./onboarding.utils";
 
 async function fetchJSON(url: string): Promise<FetchResult> {
   try {
@@ -46,21 +44,10 @@ export function OnboardingGuard({ children }: { children: ReactNode }) {
       // Contrato del endpoint /api/user/copernicus-credentials:
       //   { configured: boolean, instanceId?: string, clientId?: string, updatedAt?: string }
       //   → NO tiene `secretSet`. Usa `configured`.
-      const hasCreds =
-        credsRes.ok &&
-        Boolean((credsRes.data as { configured?: boolean } | null)?.configured);
+      const { credentialsMissing, boundaryMissing } =
+        getMissingOnboardingSteps(credsRes, boundaryRes);
 
-      // Contrato de /api/farm/boundary:
-      //   null → sin parcela
-      //   GeoJSON Feature → { type: "Feature", geometry: {...} }
-      const hasBoundary =
-        boundaryRes.ok &&
-        Boolean((boundaryRes.data as { type?: string } | null)?.type);
-
-      const credsMissing = credsRes.ok && !hasCreds;
-      const boundaryMissing = boundaryRes.ok && !hasBoundary;
-
-      if (credsMissing || boundaryMissing) {
+      if (credentialsMissing || boundaryMissing) {
         router.replace("/onboarding");
         return;
       }

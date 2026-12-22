@@ -1,15 +1,13 @@
 // apps/web/components/features/soil-health/tabs/NetworksTab.tsx
 "use client";
 
-import { getLocale } from "@sikelia-soil/core";
 import type { CropSystem } from "@sikelia-soil/core";
 import { DataCard } from "@sikelia-soil/ui";
 import { Network } from "lucide-react";
-
-const locale = getLocale("es");
-const networksContent = locale.content.soilHealthTabs.networks;
+import { useTranslations } from "@/i18n/LocaleProvider";
 
 export function NetworksTab({ systems }: { systems: CropSystem[] }) {
+  const networksContent = useTranslations().content.soilHealthTabs.networks;
   const amfSystems = systems.filter((s) => (s.metrics.amf ?? 0) > 0);
   const ecmSystems = systems.filter((s) => (s.metrics.ecm ?? 0) > 0);
 

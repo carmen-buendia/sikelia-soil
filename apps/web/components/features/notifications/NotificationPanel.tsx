@@ -3,13 +3,10 @@
 
 import { Bell, CheckCheck, Trash2 } from "lucide-react";
 import type { Notification } from "@sikelia-soil/core";
-import { getLocale } from "@sikelia-soil/core";
 import { NotificationItem } from "./NotificationItem";
 import Link from "next/link";
 import { Button } from "@sikelia-soil/ui";
-
-const locale = getLocale("es");
-const notificationsContent = locale.ui.notifications;
+import { useTranslations } from "@/i18n/LocaleProvider";
 
 interface NotificationPanelProps {
   notifications: Notification[];
@@ -28,6 +25,7 @@ export function NotificationPanel({
   onClearAll,
   onClose,
 }: NotificationPanelProps) {
+  const notificationsContent = useTranslations().ui.notifications;
   return (
     <div
       className="absolute right-0 mt-2 w-80 sm:w-96 bg-card border border-ink/20 shadow-xl overflow-hidden z-50 !rounded-none"

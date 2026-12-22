@@ -5,11 +5,8 @@ import type { ComponentProps } from "react";
 import { AlertTriangle, CheckCircle2, Info, XCircle } from "lucide-react";
 import Link from "next/link";
 import type { Notification, NotificationSeverity } from "@sikelia-soil/core";
-import { getLocale } from "@sikelia-soil/core";
 import { DataCard } from "@sikelia-soil/ui";
-
-const locale = getLocale("es");
-const notificationsContent = locale.ui.notifications;
+import { useTranslations } from "@/i18n/LocaleProvider";
 
 interface NotificationItemProps {
   notification: Notification;
@@ -32,6 +29,7 @@ export function NotificationItem({
   notification,
   onMarkAsRead,
 }: NotificationItemProps) {
+  const notificationsContent = useTranslations().ui.notifications;
   const style = SEVERITY_MAP[notification.severity];
   const Icon = style.icon;
 
