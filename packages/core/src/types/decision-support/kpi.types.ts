@@ -1,5 +1,3 @@
-// packages/core/src/types/kpi.types.ts
-
 // ============================================================================
 // SikeliaSoil — KPIs
 // ----------------------------------------------------------------------------
@@ -17,7 +15,7 @@
 //   - DDS-mapped: each definition declares which of the 5 criteria it serves
 // ============================================================================
 
-import type { SpatialTargetType } from "./spatial.types";
+import type { SpatialTargetType } from "../agriculture/spatial.types";
 
 // ----------------------------------------------------------------------------
 // DDS criteria (the 5 pillars)

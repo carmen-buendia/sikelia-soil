@@ -1,12 +1,9 @@
-import type {} from "@sikelia-soil/core";
-import {
+import type {
   GroundCoverMonitoring,
   GroundCoverHealth,
-} from "@sikelia-soil/core/types/groundCover.types";
+} from "@sikelia-soil/core/types/agriculture/ground-cover.types";
 
-// ============================================================================
 // Average Helper
-// ============================================================================
 
 export function getAverage(values: number[]): number {
   if (values.length === 0) return 0;
@@ -15,9 +12,7 @@ export function getAverage(values: number[]): number {
   return total / values.length;
 }
 
-// ============================================================================
 // Health Status
-// ============================================================================
 
 /**
  * Computes the health status of the ground cover (T3) based on monitoring data.

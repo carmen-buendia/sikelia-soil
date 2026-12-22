@@ -1,5 +1,3 @@
-// packages/core/src/types/eo.types.ts
-
 // ============================================================================
 // SikeliaSoil — Earth Observation (EO)
 // ----------------------------------------------------------------------------
@@ -20,7 +18,10 @@
 //   - Time-series native: designed for trend queries, not snapshots
 // ============================================================================
 
-import type { GeoFix, PolygonGeometry } from "./spatial.types";
+import type {
+  GeoFix,
+  PolygonGeometry,
+} from "../agriculture/spatial.types";
 
 // ----------------------------------------------------------------------------
 // Satellites & providers

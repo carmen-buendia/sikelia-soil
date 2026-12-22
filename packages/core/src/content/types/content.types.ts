@@ -6,10 +6,6 @@
  * from and avoids collisions across domains.
  */
 
-// Re-exports from canonical types
-
-export type { AlertSeverity } from "../../types/alerts.types";
-
 // Enums specific to content module
 
 export type WaterNeed = "low" | "medium" | "high";

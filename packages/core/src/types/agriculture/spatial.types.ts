@@ -1,4 +1,3 @@
-// packages/core/src/types/spatial.types.ts
 
 // ============================================================================
 // SikeliaSoil — Spatial hierarchy

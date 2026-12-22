@@ -1,4 +1,4 @@
-// packages/core/src/domain/crop-system.ts
+// Shared crop-system domain models.
 
 export type SystemTemplate = "herbaceous" | "woody" | "mixed" | "cover-fallow";
 export type ObservationLevel = "success" | "warning" | "info";

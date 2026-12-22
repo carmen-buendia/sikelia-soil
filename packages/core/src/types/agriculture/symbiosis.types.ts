@@ -1,4 +1,3 @@
-// packages/core/src/types/symbiosis.types.ts
 
 import type {
   MycorrhizaHost,

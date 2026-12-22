@@ -4,13 +4,23 @@ Types, mock data, and static configuration for SikeliaSoil.
 
 This package doesn't have React or any side effects. It's just the shared foundation (types, defaults, locales, and site configs) that both the frontend and the backend can import.
 
+Shared types live in `src/types/`, grouped under `agriculture/`,
+`monitoring/`, `decision-support/`, and `notifications/`; each domain module
+is re-exported through `src/types/index.ts`. Keep React component props and
+app-specific presentation types in the consuming app, not in core. Content
+and site configuration types stay with their respective modules.
+
 ## What's inside
 
 ```text
 packages/core/src/
-├── types/              TypeScript interfaces (EngineContext, EngineEvidence, etc.)
+├── types/
+│   ├── agriculture/    Crop, soil, species, and spatial types
+│   ├── decision-support/ KPI, recommendation, and rule-engine types
+│   ├── monitoring/     Dashboard, sensor, satellite, and observation types
+│   ├── notifications/  Notification contracts
+│   └── index.ts        Public type exports
 ├── data/               Mock data and default values (telemetry, rule-engine defaults)
-├── domain/             Domain models (CropSystem, etc.)
 ├── content/            Static text and translations (locales)
 ├── site/               Farm configuration (boundaries, sensor mapping)
 ├── constants.ts        Shared constants

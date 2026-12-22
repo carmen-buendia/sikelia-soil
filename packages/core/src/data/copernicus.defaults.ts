@@ -4,7 +4,7 @@ import type {
   CopernicusData,
   CopernicusLayer,
   MapPlot,
-} from "../types/copernicus.types";
+} from "../types/monitoring/copernicus.types";
 
 // ============================================================================
 // Farm location — coordenadas reales de la finca

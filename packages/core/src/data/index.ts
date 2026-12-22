@@ -15,6 +15,3 @@ export * from "./light.data";
 export * from "./water.data";
 export * from "./rule-engine.defaults";
 export * from "./telemetry.defaults";
-
-// Dashboard
-export { GARDEN_ZONES, DASHBOARD_KPIS, CARBON_SUMMARY } from "./dashboard.data";

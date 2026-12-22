@@ -1,4 +1,3 @@
-// packages/core/src/types/species.types.ts
 
 // ============================================================================
 // SikeliaSoil — Species catalog

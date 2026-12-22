@@ -4,7 +4,10 @@
 // Datos reales de Assoro (07/10/2026).
 // Cuando tengamos el CRUD, esto vendrá de la base de datos.
 
-import type { EngineContext, EngineEvidence } from "../types/rule-engine.types";
+import type {
+  EngineContext,
+  EngineEvidence,
+} from "../types/decision-support/rule-engine.types";
 
 // Contexto: la finca sobre la que decidimos
 export const ENGINE_CONTEXT_DEFAULT: EngineContext = {

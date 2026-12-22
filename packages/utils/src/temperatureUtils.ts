@@ -1,8 +1,6 @@
-import { DashboardRecommendation } from "@sikelia-soil/core/types/monitoring.types";
-
 export const getTemperatureRecommendations = (
   temp: number,
-): DashboardRecommendation => {
+) => {
   if (temp > 35) {
     return {
       text: "Temperatura extremadamente alta. Riesgo de estrés hídrico.",
