@@ -32,6 +32,10 @@ export function SummaryTab() {
         .slice(0, 3),
     [recommendations],
   );
+  const alertsEmptyLabel =
+    engine.sourcesUsed.length > 0
+      ? dashboardContent.alertsEmpty
+      : locale.ui.states.empty;
 
   return (
     <div className="space-y-6">
@@ -50,7 +54,7 @@ export function SummaryTab() {
           <SummaryAlerts
             alerts={topAlerts}
             title={dashboardContent.alertsTitle}
-            emptyLabel={dashboardContent.alertsEmpty}
+            emptyLabel={alertsEmptyLabel}
             viewAllLabel={actionsContent.viewAll}
           />
           <SummaryCarbon carbon={carbon} labels={dashboardContent.carbon} />

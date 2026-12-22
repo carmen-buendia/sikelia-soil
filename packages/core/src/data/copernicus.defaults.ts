@@ -1,77 +1,9 @@
 // packages/core/src/data/copernicus.defaults.ts
 
-import type {
-  CopernicusData,
-  CopernicusLayer,
-  MapPlot,
-} from "../types/monitoring/copernicus.types";
+import type { CopernicusLayer } from "../types/monitoring/copernicus.types";
 
-// ============================================================================
-// Farm location — coordenadas reales de la finca
-// ============================================================================
-
-export const FARM_CENTER: [number, number] = [37.6353, 14.41153];
 export const FARM_DEFAULT_ZOOM = 16;
 export const FARM_MINI_ZOOM = 14;
-
-// ============================================================================
-// Default Copernicus Data (fallback when API is unavailable)
-// ============================================================================
-
-export const DEFAULT_COPERNICUS_DATA: CopernicusData = {
-  lastPass: "2026-09-29 10:42 UTC",
-  satellite: "Sentinel-2B / Sentinel-1A",
-  cloudCover: "2.1%",
-  resolution: "10m x 10m",
-  indices: {
-    ndvi: { value: 0.74, status: "Óptimo", color: "text-emerald-600" },
-    ndwi: { value: 0.52, status: "Adecuado", color: "text-blue-600" },
-    ssm: {
-      value: "31%",
-      status: "Buena penetración SAR",
-      color: "text-cyan-600",
-    },
-    lst: {
-      value: "24.8 °C",
-      status: "Sin estrés térmico",
-      color: "text-amber-600",
-    },
-  },
-  analysisScores: {
-    droughtRisk: {
-      score: "Bajo (18%)",
-      status: "Estable",
-      color: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    },
-    soilHealth: {
-      score: "88/100",
-      status: "Excelente",
-      color: "bg-blue-50 text-blue-700 border-blue-200",
-    },
-  },
-};
-
-// ============================================================================
-// Farm boundary — placeholder centrado en las coordenadas reales
-// ----------------------------------------------------------------------------
-// TODO: sustituir por el polígono real cuando se integre en el repo
-// (actualmente ~25 ha alrededor del centro; el real puede ser menor/mayor).
-// ============================================================================
-
-export const FARM_BOUNDARY: MapPlot[] = [
-  {
-    id: "farm",
-    name: "SikeliaSoil",
-    color: "#8B9D6B",
-    center: FARM_CENTER,
-    coordinates: [
-      [FARM_CENTER[0] - 0.001, FARM_CENTER[1] - 0.001],
-      [FARM_CENTER[0] - 0.001, FARM_CENTER[1] + 0.001],
-      [FARM_CENTER[0] + 0.001, FARM_CENTER[1] + 0.001],
-      [FARM_CENTER[0] + 0.001, FARM_CENTER[1] - 0.001],
-    ],
-  },
-];
 
 // ============================================================================
 // Layer Configuration for the Map
@@ -129,8 +61,3 @@ export const COPERNICUS_LAYER_CONFIG: Record<CopernicusLayer, LayerConfig> = {
   },
 };
 
-// ============================================================================
-// Demo Constants
-// ============================================================================
-
-export const DEFAULT_PLOT_NAME = "SikeliaSoil";

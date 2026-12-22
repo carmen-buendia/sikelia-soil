@@ -37,7 +37,10 @@ export function SummaryCarbon({ carbon, labels }: SummaryCarbonProps) {
             carbon.bulkDensity != null ? `${carbon.bulkDensity} g/cm³` : "—"
           }
         />
-        <CarbonRow label={labels.depth} value={`${carbon.depth} cm`} />
+        <CarbonRow
+          label={labels.depth}
+          value={carbon.depth != null ? `${carbon.depth} cm` : "—"}
+        />
         <div className="flex justify-between items-center pt-3">
           <span className="text-ink/60 uppercase text-[10px] tracking-wider">
             {labels.co2}
