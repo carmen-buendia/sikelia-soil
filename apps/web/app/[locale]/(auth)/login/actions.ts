@@ -18,12 +18,13 @@ export async function login(formData: FormData) {
 
   if (
     typeof email !== "string" ||
-    !email ||
+    !email.trim() ||
     typeof password !== "string" ||
     !password
   ) {
     redirect("/login?error=missingFields");
   }
+  const normalizedEmail = email.trim().toLowerCase();
 
   const requestHeaders = await headers();
   const forwardedFor = requestHeaders.get("x-forwarded-for");
@@ -31,15 +32,32 @@ export async function login(formData: FormData) {
     ?.split(",")
     .map((value) => value.trim())
     .filter(Boolean);
+  // La PRIMERA IP del x-forwarded-for es el cliente real.
+  // La última suele ser el edge/proxy (compartida → falsos rate-limits en móvil).
   const clientIp =
     requestHeaders.get("cf-connecting-ip")?.trim() ||
     requestHeaders.get("x-real-ip")?.trim() ||
-    forwardedIps?.at(-1);
-  if (!(await checkLoginRateLimit(email, clientIp)).allowed) {
-    redirect("/login?error=rateLimited");
+    forwardedIps?.[0];
+
+  // Fail-open: si el rate limiter peta (Turso lento, timeout…), no bloqueamos el login.
+  // Antes un throw aquí = 500 → diálogo "reload" en Safari iOS.
+  try {
+    const rl = await checkLoginRateLimit(normalizedEmail, clientIp);
+    if (!rl.allowed) {
+      redirect("/login?error=rateLimited");
+    }
+  } catch (e) {
+    console.warn("[login] rate limit check failed, allowing login:", e);
   }
 
-  const user = await getUserWithCredentialsByEmail(email);
+  let user;
+  try {
+    user = await getUserWithCredentialsByEmail(normalizedEmail);
+  } catch (e) {
+    console.error("[login] getUserWithCredentialsByEmail failed:", e);
+    redirect("/login?error=unknown");
+  }
+
   if (!user || user.status !== "active") {
     redirect("/login?error=invalidCredentials");
   }
@@ -49,7 +67,12 @@ export async function login(formData: FormData) {
     redirect("/login?error=invalidCredentials");
   }
 
-  await updateLastLogin(user.id);
+  try {
+    await updateLastLogin(user.id);
+  } catch (e) {
+    // No es crítico; seguimos con el login.
+    console.warn("[login] updateLastLogin failed:", e);
+  }
 
   const token = await createSession({
     id: user.id,
@@ -65,9 +88,6 @@ export async function login(formData: FormData) {
     maxAge: 60 * 60 * 24 * 7,
   });
 
-  // Onboarding check: si falta creds o parcela → /onboarding.
-  // Si el check falla (Turso lento), redirigimos a /dashboard: el
-  // OnboardingGuard se encargará de decidir.
   let hasBoth = true;
   try {
     const [creds, farm] = await Promise.all([
