@@ -15,9 +15,11 @@ export const forms = {
     placeholder: "Your name",
   },
   password: {
+    hidePassword: "Hide password",
     label: "Password",
     newPlaceholder: "Create a strong password",
     placeholder: "••••••••",
+    showPassword: "Show password",
   },
   zone: {
     label: "Zone",

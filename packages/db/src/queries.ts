@@ -15,6 +15,7 @@ export class DuplicateUserError extends Error {
 
 export async function getUserWithCredentialsByEmail(email: string) {
   const db = await createDb();
+  const normalizedEmail = email.trim().toLowerCase();
 
   const result = await db
     .select({
@@ -26,7 +27,7 @@ export async function getUserWithCredentialsByEmail(email: string) {
     })
     .from(users)
     .innerJoin(userCredentials, eq(users.id, userCredentials.userId))
-    .where(eq(users.email, email.toLowerCase()))
+    .where(eq(users.email, normalizedEmail))
     .limit(1);
 
   return result[0];
@@ -48,12 +49,13 @@ export async function createUser(
   const db = await createDb();
   const userId = randomUUID();
   const now = new Date().toISOString();
+  const normalizedEmail = email.trim().toLowerCase();
 
   // Comprobar si el usuario ya existe
   const existing = await db
     .select()
     .from(users)
-    .where(eq(users.email, email.toLowerCase()))
+    .where(eq(users.email, normalizedEmail))
     .limit(1);
   if (existing.length > 0) {
     throw new DuplicateUserError();
@@ -62,7 +64,7 @@ export async function createUser(
   // Insertar usuario
   await db.insert(users).values({
     id: userId,
-    email: email.toLowerCase(),
+    email: normalizedEmail,
     name: name,
     role: "user",
     status: "active",
