@@ -4,7 +4,7 @@ import { Sprout, ShieldCheck, ArrowRight, ArrowLeft } from "lucide-react";
 import { login } from "./actions";
 import { Button } from "@sikelia-soil/ui";
 import { LoginCarousel } from "@/components/features/auth/LoginCarousel";
-import { ClearCacheOnMount } from "@/components/features/auth/ClearCacheOnMount";
+import { PasswordField } from "@/components/features/auth/PasswordField";
 import { getRequestLocale } from "@/i18n/getRequestLocale";
 
 export async function generateMetadata() {
@@ -26,7 +26,10 @@ export default async function LoginPage({
 
   return (
     <>
-      <ClearCacheOnMount />
+      {/* ⚠️ ClearCacheOnMount eliminado del login.
+          En móvil se montaba a la vez que la navegación post-login
+          y disparaba el "reload" que veías. Muévelo a /dashboard
+          (ya tienes OnboardingGuard allí) o a un layout autenticado. */}
       <div className="min-h-screen w-full flex items-center justify-center bg-paper p-4 sm:p-8 relative overflow-hidden">
         <div
           className="absolute inset-0 pointer-events-none opacity-[0.03]"
@@ -85,7 +88,7 @@ export default async function LoginPage({
               </div>
             )}
 
-            <form action={login as unknown as string} className="space-y-5">
+            <form action={login} className="space-y-5">
               <div>
                 <label
                   htmlFor="email"
@@ -98,8 +101,11 @@ export default async function LoginPage({
                   name="email"
                   type="email"
                   autoComplete="email"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                   required
-                  className="w-full px-4 py-3 border border-ink/20 focus:outline-none focus:border-ink bg-paper font-mono text-sm transition-colors"
+                  className="w-full px-4 py-3 border border-ink/20 focus:outline-none focus:border-ink bg-paper font-mono text-base transition-colors"
                   placeholder={formsContent.email.placeholder}
                 />
               </div>
@@ -111,14 +117,14 @@ export default async function LoginPage({
                 >
                   {formsContent.password.label}
                 </label>
-                <input
+                <PasswordField
                   id="password"
                   name="password"
-                  type="password"
                   autoComplete="current-password"
                   required
-                  className="w-full px-4 py-3 border border-ink/20 focus:outline-none focus:border-ink bg-paper font-mono text-sm transition-colors"
                   placeholder={formsContent.password.placeholder}
+                  showPasswordLabel={formsContent.password.showPassword}
+                  hidePasswordLabel={formsContent.password.hidePassword}
                 />
               </div>
 
